@@ -1,8 +1,8 @@
 import { api, base } from './_comun.js';
+import { lee, partido, publico } from './_cuadro.js';
 // Pública: solo nombres de equipo, escudos, cruces y resultados
-const txt = (v, n) => typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, n) : '';
-const torneo = j => { let t; try { t = JSON.parse(j); } catch {} if (!t || t.ex || !Array.isArray(t.teams) || !Array.isArray(t.slots)) return { title: txt(t?.title, 60), teams: [], slots: [null, null], res: {}, third: false };
-  const res = {}; for (const [k, r] of Object.entries(t.res || {})) if (/^(\d+-\d+|3p)$/.test(k) && r) res[k] = { s: [0, 1].map(i => txt(r.s?.[i], 3)), w: r.w === 0 || r.w === 1 ? r.w : null };
-  return { title: txt(t.title, 60), third: !!t.third, slots: t.slots.map(x => x === null ? null : txt(x, 60)), res, teams: t.teams.map(x => ({ id: txt(x.id, 60), name: txt(x.name, 60), ...(x.corto != null ? { corto: txt(x.corto, 60) } : {}), ...(x.e && typeof x.e === 'object' ? { e: x.e } : {}) })) }; };
-export default api({ async GET(q, s) { const { docs } = await base('lee');
-  s.setHeader('Cache-Control', 'public, max-age=0, s-maxage=4'); s.status(200).json({ futbol: torneo(docs.futbol?.json), voley: torneo(docs.voley?.json) }); } });
+export default api({ async GET(q, s) { const { docs, vivos } = await base('lee'), o = {};
+  for (const d of ['futbol', 'voley']) { const t = lee(docs[d]?.json), p = publico(t);
+    for (const v of vivos) if (v.d === d && v.estado === 'juego' && v.t > 0) { const m = partido(t, v.k); if (m && m.w === null && m.a === v.a && m.b === v.b) p.res[v.k] = { s: [String(v.ga), String(v.gb)], w: null, vivo: { min: Math.floor(v.t / 6e4), run: v.run } }; }
+    o[d] = p; }
+  s.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3'); s.status(200).json(o); } });
