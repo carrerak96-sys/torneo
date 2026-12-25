@@ -1,0 +1,8 @@
+{
+  "name": "torneo-enero",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": { "build": "node construye.mjs" },
+  "dependencies": { "sharp": "0.34.5" }
+}
