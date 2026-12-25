@@ -177,7 +177,7 @@ async function cloud(){
   try{db=await(window.NUBE||window.claude?.use?.('db'))}catch{} if(!db)return;
   const seen=new Set();
   for(const key of KEYS)db.doc('torneo/'+key).onSnapshot(sn=>{
-    if(sn.exists){const j=sn.data().json; if(j&&j!==mine[key]&&!timers[key]&&j!==JSON.stringify(S[key])){try{S[key]=key==='estilo'?alDia(JSON.parse(j)):JSON.parse(j);mine[key]=j;local();repinta();loadFonts()}catch{}}}
+    if(sn.exists){const j=sn.data().json; if(j&&(j===mine[key]||j===JSON.stringify(S[key])))sn.leido?.();else if(j&&!timers[key]){try{hist=hist.filter(h=>!h.startsWith('["'+key+'"'));S[key]=key==='estilo'?alDia(JSON.parse(j)):JSON.parse(j);mine[key]=j;sn.leido?.();local();repinta();loadFonts()}catch{}}}
     if(!sn.metadata?.fromCache){seen.add(key);const r=ready;ready=seen.size===KEYS.length;if(ready&&!r)recibe()}
   },()=>{});
   db.collection('inscripciones').onSnapshot(sn=>{if(sn.metadata?.fromCache)return;
@@ -390,7 +390,7 @@ if(ui.move)return`<h2>Mover equipos</h2><div class="note"><p>Toca un equipo y lu
 <div class="ms">${c.rounds[0].map(m=>`<div class="m"><h3>Cruce ${m.m+1}</h3><div class="pair">${[0,1].map(i=>{const s=m.m*2+i,id=t.slots[s];return`<button data-act="slot" data-v="${s}" aria-pressed="${ui.pick===s}">${id?esc(nameOf(t,id)):'<span class="mut">Hueco (pasa directo)</span>'}</button>`}).join('')}</div></div>`).join('')}</div>`;
 const list=byTime(inRound(c,ui.round)),byes=c.rounds[ui.round].filter(m=>m.bye);
 return`<h2>Partidos</h2><div class="chips" role="group" aria-label="Ronda">${c.rounds.map((_,r)=>`<button data-act="round" data-v="${r}" aria-pressed="${r===ui.round}">${roundName(c,r)}</button>`).join('')}</div>
-<div class="row"><p class="mut" style="flex:1 1 220px">Toca el equipo que ha ganado y pasa solo a la siguiente ronda.</p><button data-act="move">Mover equipos</button></div>${window.NUBE?'<p class="mut">Lo que guardes aquí se ve al momento en la <a href="/clasificacion" target="_blank" rel="noopener" style="color:inherit">clasificación en directo</a>.</p>':''}
+<div class="row"><p class="mut" style="flex:1 1 220px">Toca el equipo que ha ganado y pasa solo a la siguiente ronda.</p><button data-act="move">Mover equipos</button></div>${window.NUBE?'<p class="mut">Lo que guardes aquí se ve al momento en la <a href="/clasificacion" target="_blank" rel="noopener" style="color:inherit">clasificación en directo</a>. Para llevar un partido en directo, abre el <a href="/marcador" style="color:inherit">marcador</a>.</p>':''}
 <div class="ms">${list.map(m=>{const ok=m.a&&m.b;return`<article class="m" data-k="${m.k}"><h3>${m.k==='3p'?'Tercer puesto':c.rounds[m.r].length>1?roundName(c,m.r)+' '+(m.m+1):'Final'}</h3>
 ${[m.a,m.b].map((id,i)=>`<div class="t"><button data-act="win" data-v="${i}" class="${m.w===null?'':m.w===i?'win':'lose'}" aria-pressed="${m.w===i}" ${ok?'':'disabled'}>${id?esc(nameOf(t,id)):'Por decidir'}</button><input id="s-${m.k}-${i}" data-s="${i}" inputmode="numeric" maxlength="3" value="${esc(m.s[i])}" ${ok?'':'disabled'} aria-label="${ui.sport==='voley'?'Sets':'Goles'} de ${id?esc(nameOf(t,id)):'por decidir'}"></div>`).join('')}
 <div class="row"><button data-act="go" data-v="anuncio">Story del partido</button><button data-act="go" data-v="ganador" ${m.w===null?'disabled':''}>Story del ganador</button></div></article>`}).join('')}</div>
