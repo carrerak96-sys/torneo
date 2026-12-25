@@ -1,0 +1,5 @@
+{
+  "crema": { "oscuro": "#E3E3D5", "claro": "fondo" },
+  "negro": { "oscuro": "fondo", "claro": "#242422" },
+  "rojo":  { "oscuro": "#DE0026", "claro": "fondo" }
+}
