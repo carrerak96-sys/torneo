@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inscripción al torneo</title>
-<meta name="claude:search" content="Formulario de inscripción a un torneo de fútbol y vóley. Se elige deporte con dos cuadros y un botón de ambos, se dejan los datos de contacto y el nombre del equipo, y se crea el escudo con un generador tipo videojuego: forma, fondo, rayas, símbolo o iniciales, cintas, año, corona y estrellas, nombre que se adapta a la forma y color, con versión de una tinta para poner en blanco o en negro. Rojo, crema y negro. También: editor de escudos, creador de emblemas.">
+<meta name="claude:search" content="Formulario de inscripción a un torneo de fútbol y vóley. Se elige deporte con dos cuadros y un botón de ambos, se dejan los datos de contacto y el nombre del equipo, y se crea el escudo con un generador tipo videojuego: forma, fondo, rayas, símbolo o iniciales, cintas, año, corona y estrellas, nombre que se adapta a la forma. Los escudos son de una sola tinta, para ponerlos en blanco o en negro. Rojo, crema y negro. También: editor de escudos, creador de emblemas.">
 <style>
 /* ===== ESTILO: aquí se cambian colores y tipografías de la página =====
    Los colores de los escudos están al principio de escudo.js (TINTAS). */
@@ -124,7 +124,7 @@ async function guardar(r) {
 
 /* ---------- Borrador: sobrevive a una recarga, se borra al cerrar la pestaña ---------- */
 const LL = 'inscripcion-torneo-v2', borrador = () => { try { sessionStorage.setItem(LL, JSON.stringify(S)); } catch {} };
-const carga = o => { if (o && o.e && o.d) { const n = nuevo(); S = { ...n, ...o, d: { ...n.d, ...o.d }, e: { ...n.e, ...o.e } }; if (o.v !== 2) { S.v = 2; S.e.gama = 'tinta'; } } };
+const carga = o => { if (o && o.e && o.d) { const n = nuevo(); S = { ...n, ...o, d: { ...n.d, ...o.d }, e: { ...n.e, ...o.e } }; S.v = 2; S.e.gama = 'tinta'; } };
 
 /* ---------- Pasos ---------- */
 function ir(p, foco = true) {
@@ -177,7 +177,7 @@ $('#azar').onclick = () => { const al = a => a[Math.random() * a.length | 0], e 
   const [div, rayas] = al([['liso', 'no'], ['liso', 'vertical'], ['liso', 'horizontal'], ['liso', 'diagonal'], ...Object.keys(E.DIVISIONES).map(d => [d, 'no'])]);
   cambia({ forma, borde: base.borde, div, rayas, n: 2 + (Math.random() * 4 | 0), simbolo: Math.random() < .2 ? 'iniciales' : al(todos)[0], remate: Math.random() < .55 ? 'no' : al(Object.keys(E.REMATES)), adorno: sit === 'aro' || Math.random() < .3 ? al(Object.keys(E.ADORNOS)) : 'no', disco: Math.random() < .25, combo: Math.random() * 6 | 0, ...(vale.length ? { sitio: sit } : {}) }); panel(); pinta(); };
 
-const TABS = { forma: 'Forma', fondo: 'Fondo', simbolo: 'Símbolo', nombre: 'Nombre', color: 'Color' };
+const TABS = { forma: 'Forma', fondo: 'Fondo', simbolo: 'Símbolo', nombre: 'Nombre', color: 'Versión' };
 function pestanas() { $('#pest').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" id="p-${k}" aria-selected="${k === S.tab}" tabindex="${k === S.tab ? 0 : -1}">${n}</button>`).join(''); }
 $('#pest').onclick = ev => { const b = ev.target.closest('button'); if (b) pon(b.id.slice(2)); };
 $('#pest').onkeydown = ev => { const k = Object.keys(TABS), d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (d) pon(k[(k.indexOf(S.tab) + d + 5) % 5], true); };
@@ -192,7 +192,7 @@ function panel() {
     fondo: () => `<p class="nota" id="sf">El escudo sin marco no lleva fondo. Elige otra forma para ponerle rayas o divisiones.</p><div id="ff" class="l" style="gap:18px">${seg('Rayas', 'rayas', E.RAYAS).replace('class="s"', 'class="s dos"')}<label class="l" id="cn"><b>Cantidad de rayas</b><input type="range" id="o-n" min="1" max="7" value="${S.e.n}"></label><div class="l"><b>División</b><div class="g">${pares(E.DIVISIONES).map(([k, n]) => mini('div', k, n)).join('')}</div></div></div>`,
     simbolo: () => `<div class="s"><button data-k="simbolo" data-v="iniciales">Iniciales</button><button data-k="disco" data-v="1">Dentro de un círculo</button><button data-k="simbolo" data-v="">Sin símbolo</button></div><label class="l" id="li"><b>Iniciales, hasta tres letras</b><input class="i" id="o-ini" maxlength="3" autocomplete="off" autocapitalize="characters"></label><div class="s">${Object.keys(window.SIMBOLOS).map(c => `<button data-cat="${c}">${c}</button>`).join('')}</div><div class="g sim">${window.SIMBOLOS[S.cat].map(s => `<button data-k="simbolo" data-v="${s[0]}" aria-label="${s[1]}" title="${s[1]}">${ico(s[0])}</button>`).join('')}</div><p class="nota">Símbolos de <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, licencia CC BY 3.0.</p>`,
     nombre: () => `<div style="display:grid;grid-template-columns:1fr 104px;gap:8px"><label class="l"><b>Nombre en el escudo</b><input class="i" id="o-texto" maxlength="40" autocomplete="off"></label><label class="l"><b>Año</b><input class="i" id="o-anio" maxlength="4" inputmode="numeric" autocomplete="off"></label></div><p class="nota" id="nt" role="status"></p><div class="g">${E.sitios(S.e.forma).map(k => mini('sitio', k, E.SITIOS[k])).join('')}</div><div id="ad">${seg('Adorno', 'adorno', E.ADORNOS)}</div>`,
-    color: () => `<div class="s"><button data-k="gama" data-v="tinta">Una tinta</button><button data-k="gama" data-v="torneo">Colores del torneo</button><button data-k="gama" data-v="neutro">Sin colores</button></div><div class="g">${E.GAMAS.torneo.map((_, i) => mini('combo', i, 'Opción ' + (i + 1))).join('')}</div><div class="l" id="vf"><b>Verlo sobre fondo</b><div class="s">${Object.entries(FONDOS).map(([k, n]) => `<button data-fon="${k}">${n}</button>`).join('')}</div><p class="nota">Los huecos son transparentes: se ve el fondo que haya detrás.</p></div>` };
+    color: () => `<div class="g">${E.GAMAS.torneo.map((_, i) => mini('combo', i, 'Opción ' + (i + 1))).join('')}</div><div class="l" id="vf"><b>Verlo sobre fondo</b><div class="s">${Object.entries(FONDOS).map(([k, n]) => `<button data-fon="${k}">${n}</button>`).join('')}</div><p class="nota">Los huecos son transparentes: se ve el fondo que haya detrás.</p></div>` };
   $('#ops').innerHTML = P[t](); $('#ops').setAttribute('aria-labelledby', 'p-' + t); if (t === 'nombre') { $('#o-texto').value = S.e.texto; $('#o-anio').value = S.e.anio; } if (t === 'simbolo') $('#o-ini').value = S.e.ini;
 }
 function pinta() {
