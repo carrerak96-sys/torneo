@@ -68,6 +68,7 @@ canvas{width:100%;height:auto;aspect-ratio:9/16;border-radius:10px;box-shadow:0 
 .t{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:6px}.t button{text-align:left;font-size:17px;overflow-wrap:anywhere}.t button.win{background:var(--red);color:#000}.t button.lose{opacity:.55;text-decoration:line-through}.t input{text-align:center;font-weight:700}
 .when{display:grid;grid-template-columns:1fr 1fr;gap:6px}.when label:last-child{grid-column:1/-1}.m .row button{flex:1 1 120px;font-size:15px}
 .tira{display:flex;gap:8px;overflow-x:auto;padding:4px}.tira button{flex:none;padding:0;width:62px;height:104px;border:4px solid transparent;overflow:hidden;font-size:14px}.tira img{display:block;width:54px;height:96px;object-fit:cover}.tira button[aria-pressed=true]{border-color:var(--red)}
+.tira.min button{width:72px;height:72px;background:#8a8580}.tira.min img{width:64px;height:64px;object-fit:contain}
 .pair{display:grid;gap:5px}.pair button{text-align:left}.pair button[aria-pressed=true]{background:var(--red);color:#000}
 .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.col{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px}.col input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:6px;padding:3px;background:var(--bg)}
 .file{display:grid;place-items:center;text-align:center;font-size:16px}.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within{outline:3px solid var(--red);outline-offset:2px}
@@ -75,7 +76,7 @@ canvas{width:100%;height:auto;aspect-ratio:9/16;border-radius:10px;box-shadow:0 
 </style>
 <div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
 
-<script src="arte.js"></script><script src="fuente.js"></script><script src="simbolos.js"></script><script src="escudo.js"></script>
+<script src="fuente.js"></script><script src="simbolos.js"></script><script src="escudo.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -232,19 +233,25 @@ const scored=m=>m.s[0]!==''&&m.s[1]!=='';
 /* Textura: grano de fotocopia en el fondo, en el balón y en la copa. Siempre sale igual (semilla fija). */
 const azar=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const RU=(()=>{const r=azar(7),a=new Float32Array(1<<18);for(let i=0;i<a.length;i++)a[i]=(r()+r()+r()-1.5)*1.15;return a})();
-const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}, rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), graba=new Map(), fotos={};
-const guarda=(k,f)=>{if(!graba.has(k)){if(graba.size>24)graba.clear();graba.set(k,f())}return graba.get(k)};
-const arteListo=Promise.all(Object.entries(window.ARTE).filter(([,a])=>a.src).map(([k,a])=>new Promise(r=>{const i=new Image();i.onload=()=>{fotos[k]=i;r()};i.onerror=r;i.src=a.src})));
+const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}, rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), graba=new Map();
+const guarda=(k,f)=>{if(!graba.has(k)){if(graba.size>40)graba.clear();graba.set(k,f())}return graba.get(k)};
+/* Balones, copa, llamas y logotipo: salen de las carpetas del repositorio (imagenes/lista.json). */
+let IMG={};const elige=t=>{const l=IMG[t]||[];return l.find(x=>x.id===E()['im_'+t])||l[0]},TB=k=>k==='copa'?'copa':k==='voley'?'balon-voley':'balon-futbol',TL=k=>k==='copa'?'llamas-copa':'llamas-balon';
+const arteListo=fetch('imagenes/lista.json').then(r=>r.ok?r.json():{}).then(l=>{for(const t in l)IMG[t]=Array.isArray(l[t])?l[t].filter(x=>/^[a-z0-9-]+$/.test(x?.id)&&x.r>0):l[t]}).catch(()=>{});
 const papel=P=>guarda('papel'+P.gr+P.bg,()=>{const c=lienzo(540,960),x=c.getContext('2d'),d=x.createImageData(540,960),r=azar(3),[a,b,q]=rgb(P.gr);
   for(let i=0,y=0;y<960;y++)for(let X=0;X<540;X++,i+=4){const u=Math.abs(X/270-1),v=Math.abs(y/480-1),e=Math.max(0,u**6*.4+(y<480?.35:.9)*v**6+Math.max(0,y/960-.62)*.5-.03),on=r()<.016+e*.34;d.data[i]=a;d.data[i+1]=b;d.data[i+2]=q;d.data[i+3]=on?90+r()*165:0}
   x.putImageData(d,0,0);return c});
-function grano(k,w,h){return guarda(k+w,()=>{const c=lienzo(w,h),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(fotos[k],0,0,w,h);const d=x.getImageData(0,0,w,h),p=d.data;
-  for(let y=0,i=0;y<h;y++)for(let X=0;X<w;X++,i+=4){const n=RU[((y>>1)*773+(X>>1)*31+((y>>1)*(X>>1)&255))&262143]*.7+RU[(y*1289+X*7)&262143]*.5;let v=p[i]/255;v=(v+n*.36-.5)*1.3+.5;v=v<0?0:v>1?1:v;p[i]=p[i+1]=p[i+2]=v*255}
+function grano(im,k,w,h){return guarda(['g',k,w].join(),()=>{const c=lienzo(w,h),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h),p=d.data;
+  for(let y=0,i=0;y<h;y++)for(let X=0;X<w;X++,i+=4){const n=(RU[((y>>1)*773+(X>>1)*31+((y>>1)*(X>>1)&255))&262143]*.7+RU[(y*1289+X*7)&262143]*.5)*.36;for(let q=0;q<3;q++){let v=p[i+q]/255;v=(v+n-.5)*1.3+.5;p[i+q]=v<0?0:v>1?255:v*255}}
   x.putImageData(d,0,0);return c})}
-function llamas(P,k,cx,cy,w,rot=0){const p=guarda('p'+k,()=>new Path2D(window.ARTE[k].d)),mota=guarda('mota'+P.bg,()=>{const c=lienzo(256,256),x=c.getContext('2d'),d=x.createImageData(256,256),r=azar(11),[a,b,q]=rgb(P.bg);for(let i=0;i<d.data.length;i+=4){d.data[i]=a;d.data[i+1]=b;d.data[i+2]=q;d.data[i+3]=r()<.07?r()*150:0}x.putImageData(d,0,0);return c});
-  g.save();g.translate(cx,cy);g.rotate(rot);g.scale(w/200,w/200);g.fillStyle=P.fl;g.fill(p,'evenodd');if(E().grain!==false){g.clip(p,'evenodd');g.scale(400/w,400/w);g.fillStyle=g.createPattern(mota,'repeat');g.fillRect(-900,-900,1800,1800)}g.restore()}
-function arte(P,k,cx,cy,w,al=1){const a=window.ARTE[k],h=w*a.h/200;g.save();g.globalAlpha=al;llamas(P,k,cx,cy,w);
-  if(fotos[k]){const z=E().grain===false?fotos[k]:grano(k,Math.round(w),Math.round(h));g.drawImage(z,cx-w/2,cy-h/2,w,h)}g.restore()}
+function tinta(im,k,w,h,col,mota){return guarda(['t',k,w,h,col,mota||''].join(),()=>{const c=lienzo(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,w,h);
+  if(mota){const m=lienzo(256,256),y=m.getContext('2d'),d=y.createImageData(256,256),r=azar(11),[a,b,q]=rgb(mota);for(let i=0;i<d.data.length;i+=4){d.data[i]=a;d.data[i+1]=b;d.data[i+2]=q;d.data[i+3]=r()<.07?r()*150:0}y.putImageData(d,0,0);x.globalCompositeOperation='source-atop';x.imageSmoothingEnabled=false;x.scale(2,2);x.fillStyle=x.createPattern(m,'repeat');x.fillRect(0,0,w/2,h/2)}return c})}
+function llama(P,t,cx,cy,w){const f=elige(t);if(!f)return;const k=`imagenes/${t}--${f.id}`,c=pide(k);if(!c.im)return;w=Math.round(w);const h=Math.round(w*f.r);g.drawImage(tinta(c.im,k,w,h,P.fl,E().grain!==false&&P.bg),cx-w/2,cy-h/2)}
+const alto=(k,w)=>w*(elige(TB(k))?.r||1);
+function arte(P,k,cx,cy,w){const f=elige(TB(k));llama(P,TL(k),cx,cy,w*2);if(!f)return;const n=`imagenes/${TB(k)}--${f.id}`,c=pide(n);if(!c.im)return;const h=w*f.r;g.drawImage(E().grain===false?c.im:grano(c.im,n,Math.round(w),Math.round(h)),cx-w/2,cy-h/2,w,h)}
+/* Logotipo de la organización, arriba y centrado. Devuelve cuánto baja el titular. */
+const LOGO=()=>{const l=IMG.logo,k=l&&(l[E().theme]?E().theme:l.base?'base':null);return k?{k,r:l[k]}:null};
+function logo(P){const l=E().logo!==false&&LOGO();if(!l)return 0;const h=Math.min(96,440*l.r),w=h/l.r,k='imagenes/logo--'+l.k,c=pide(k);if(c.im){const y=TOP-14+(96-h)/2;E().logoT?g.drawImage(tinta(c.im,k,Math.round(w*2),Math.round(h*2),P.t1),W/2-w/2,y,w,h):g.drawImage(c.im,W/2-w/2,y,w,h)}return 112}
 /* Fotos de fondo de los partidos: salen de la carpeta fondos (lista.json). Se tiñen con el color elegido y quedan tenues. */
 let FOTOS=[];const cargas=new Map();
 const fotosDe=k=>FOTOS.filter(f=>!f.deporte||f.deporte===k);
@@ -254,8 +261,8 @@ const cualFoto=n=>{const e=E(),l=fotosDe(ui.sport);if(e.foto===false||!l.length)
 let DEG={crema:{oscuro:'#E3E3D5',claro:'fondo'},negro:{oscuro:'fondo',claro:'#242422'},rojo:{oscuro:'#DE0026',claro:'fondo'}};
 const HEX=/^#[0-9a-f]{6}$/i,deg=(th,q)=>{const e=E(),v=e['d_'+th+'_'+q]||DEG[th]?.[q==='o'?'oscuro':'claro'];return HEX.test(v)?v:{crema:e.bone,negro:e.black,rojo:e.red}[th]};
 const degListo=fetch('fondos/degradados.json').then(r=>r.ok?r.json():{}).then(j=>{for(const k in DEG)if(j?.[k])DEG[k]={...DEG[k],...j[k]}}).catch(()=>{});
-function pideFoto(id){if(!cargas.has(id)){const c={im:null};cargas.set(id,c);c.p=fetch(`fondos/${id}.webp`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{c.im=i;ok()};i.onerror=no;i.src=URL.createObjectURL(b)})).then(()=>draw()).catch(()=>{})}return cargas.get(id)}
-function foto(P,n){const id=cualFoto(n);if(!id)return;const c=pideFoto(id);if(!c.im)return;const [o,cl]=['o','c'].map(q=>rgb(deg(E().theme,q)));
+function pide(k){if(!cargas.has(k)){const c={im:null};cargas.set(k,c);c.p=fetch(k+'.webp').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{c.im=i;ok()};i.onerror=no;i.src=URL.createObjectURL(b)})).then(()=>draw()).catch(()=>{})}return cargas.get(k)}
+function foto(P,n){const id=cualFoto(n);if(!id)return;const c=pide('fondos/'+id);if(!c.im)return;const [o,cl]=['o','c'].map(q=>rgb(deg(E().theme,q)));
   const z=guarda(['foto',id,o,cl].join(),()=>{const w=810,h=1440,k=lienzo(w,h),x=k.getContext('2d',{willReadFrequently:true});x.drawImage(c.im,0,0,w,h);const d=x.getImageData(0,0,w,h),p=d.data,H=new Uint32Array(256);
     for(let i=0;i<p.length;i+=16)H[p[i]]++;const tot=p.length/16;let a=0,b=255,s=0;while((s+=H[a])<tot*.02&&a<254)a++;s=0;while((s+=H[b])<tot*.01&&b>a+1)b--; // niveles, para que todas pesen parecido
     for(let i=0;i<p.length;i+=4){let l=(p[i]-a)/(b-a);l=l<0?0:l>1?1:l;for(let q=0;q<3;q++)p[i+q]=o[q]+(cl[q]-o[q])*l}x.putImageData(d,0,0);return k});
@@ -264,12 +271,12 @@ const tipo=win=>{const i=E().img||'auto';return i==='auto'?(win?'copa':ui.sport=
 function base(P,win,top,nf){ // fondo, grano e imagen que asoma por abajo; devuelve hasta dónde puede llegar el contenido
   g.fillStyle=P.bg;g.fillRect(0,0,W,1920);if(nf!=null)foto(P,nf);if(E().grain!==false){g.save();g.globalAlpha=P.gA;g.imageSmoothingEnabled=false;g.drawImage(papel(P),0,0,W,1920);g.restore()}
   const k=tipo(win);if(k==='no'||top===null)return BOT+10;
-  if(k==='llamas'){const k2=(1950-top)/99*200/200;for(const [x,z,e] of [[60,.86,1],[430,1,1],[800,.9,-1],[1130,.8,-1]]){g.save();g.translate(x,1950);g.scale(e,1);llamas(P,'llamas',53*k2*z,-29*k2*z,200*k2*z);g.restore()}return top-20}
-  const w=k==='copa'?730:820;arte(P,k,W/2,top+w*window.ARTE[k].h/400,w);return top-45}
+  if(k==='llamas'){const f=elige('llamas-suelo');if(f)for(const [x,z,e] of [[60,.86,1],[430,1,1],[800,.9,-1],[1130,.8,-1]]){const h=(1950-top)*z;g.save();g.translate(x,1950-h/2);g.scale(e,1);llama(P,'llamas-suelo',0,0,h/f.r);g.restore()}return top-20}
+  const w=k==='copa'?730:820;arte(P,k,W/2,top+alto(k,w)/2,w);return top-45}
 function tag(P,s,cx,y,h,al='center'){s=up1(s);const z=h*.7/(cap('tf',100)/100),w=wid(s,'tf',z,true)+h*.62;const x=al==='center'?cx-w/2:al==='right'?cx-w:cx;g.fillStyle=P.tag;g.fillRect(x,y,w,h);txt(s,x+w/2-h*.02,y+h/2,'tf',z,P.tagT,'center',1,true);return w}
 const partes=t=>{const m=/^(\S+)\s+(.+)$/.exec(t.trim());return m?[m[1],m[2]]:[t.trim()||'Torneo','']};
 function titular(P,main,sub,et,H){ // titular a dos líneas encajadas y etiqueta, como en la línea gráfica
-  main=up1(main);const c1=cap('tf',100)/100,z=Math.min(H/c1,940/(wid(main,'tf',100)/100)),h=z*c1,ac=/[ÁÉÍÓÚÑÜ]/.test(main)?h*.2:0;let y=TOP+ac+h;
+  main=up1(main);const c1=cap('tf',100)/100,z=Math.min(H/c1,940/(wid(main,'tf',100)/100)),h=z*c1,ac=/[ÁÉÍÓÚÑÜ]/.test(main)?h*.2:0;let y=TOP+logo(P)+ac+h;
   txt(main,W/2,y-h/2,'tf',z,P.t1,'center');
   if(sub){const z2=Math.min(z*.5,820/(wid(sub,'tf',100)/100)),h2=z2*c1;y+=h2-H*.2;txt(sub,W/2,y-h2/2,'tf',z2,P.t2,'center')}
   y+=H*(sub?.2:.14);const th=Math.max(38,H*.25);tag(P,E().event.trim()||et,W/2,y,th);return y+th}
@@ -348,7 +355,7 @@ function draw(){const P=pal(),c=calc(T());g.clearRect(0,0,W,1920);
   if(ui.kind==='cuadro')drawBracket(P);
   else if(ui.kind==='partido'){const m=find(c,ui.match);if(m)drawMatch(P,m,ui.mode==='ganador')}
   else drawRound(P,ui.round,ui.mode==='ganador')}
-arteListo.then(draw);Promise.all([fotosListas,degListo]).then(()=>{if(FOTOS.length){if(ui.tab==='stories')repinta();else draw()}});
+arteListo.then(()=>{if(ui.tab==='stories')repinta();else draw()});Promise.all([fotosListas,degListo]).then(()=>{if(FOTOS.length){if(ui.tab==='stories')repinta();else draw()}});
 
 /* ---------- Descarga ---------- */
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -371,7 +378,8 @@ ${t.ex?`<div class="note"><p>Estos equipos son de ejemplo, para que veas cómo q
 <label>Nombre del torneo<input id="ttl" data-f="title" value="${esc(t.title)}"></label>
 <form id="add" class="row"><label style="flex:1 1 200px">Añadir equipo<input id="new" autocomplete="off" placeholder="Nombre del equipo"></label><button class="pri" style="align-self:end">Añadir</button></form>
 ${ui.bulk?`<div class="stack" style="gap:8px"><label>Pega la lista, un equipo por línea<textarea id="bulk" rows="7"></textarea></label><div class="row"><button class="pri" data-act="bulkok">Crear el cuadro con esta lista</button><button data-act="bulk">Cancelar</button></div></div>`:''}
-<div class="row"><button data-act="bulk" ${ui.bulk?'hidden':''}>Pegar una lista</button><button data-act="shuffle" ${t.teams.length<2?'disabled':''}>Sortear cruces</button></div>
+<div class="row"><button data-act="bulk" ${ui.bulk?'hidden':''}>Pegar una lista</button><button data-act="imp" ${ui.imp?'hidden':''}>Importar desde inscripciones</button><button data-act="shuffle" ${t.teams.length<2?'disabled':''}>Sortear cruces</button></div>
+${ui.imp?`<div class="note"><p>${suyas(ui.sport).length?`Hay ${suyas(ui.sport).length===1?'un equipo inscrito':suyas(ui.sport).length+' equipos inscritos'} en ${ui.sport==='voley'?'vóley':'fútbol'}. ${t.teams.length?`Al importar se sustituye la lista actual${limpio(t)?'':', con sus horarios y resultados'}.`:''}`:`Todavía no hay equipos inscritos en ${ui.sport==='voley'?'vóley':'fútbol'}.`}</p><div class="row">${suyas(ui.sport).length?'<button class="pri" data-act="impok">Importar</button>':''}<button style="background:var(--bg)" data-act="imp">${suyas(ui.sport).length?'Cancelar':'Cerrar'}</button></div></div>`:''}
 <p class="mut">${t.teams.length} equipos. ${t.slots.filter(x=>!x).length&&t.teams.length>1?t.slots.filter(x=>!x).length+' pasan directos a la siguiente ronda porque no llegan a '+t.slots.length+'.':''}</p>
 ${!t.ex&&pend(ui.sport).length?`<div class="stack" style="gap:10px"><h3 style="margin:0">Inscritos que no están en el cuadro</h3>${limpio(t)?'':'<p class="mut">Ya hay horarios o resultados puestos, así que no entran solos. Al añadirlos puede cambiar el cuadro.</p>'}<ul class="ins">${pend(ui.sport).map(i=>`<li><span class="th">${dibujo(deIns(i,ui.sport))}</span><span>${esc(i.equipo)}</span><button data-act="addins" data-v="${esc(i.id)}">Añadir</button></li>`).join('')}</ul></div>`:''}
 ${t.teams.length?'<p class="mut">Escribe encima de un nombre para cambiarlo: se actualiza en el cuadro, en las Stories y dentro del escudo. Toca el escudo si quieres que lleve otro más corto.</p>':''}
@@ -382,7 +390,7 @@ if(ui.move)return`<h2>Mover equipos</h2><div class="note"><p>Toca un equipo y lu
 <div class="ms">${c.rounds[0].map(m=>`<div class="m"><h3>Cruce ${m.m+1}</h3><div class="pair">${[0,1].map(i=>{const s=m.m*2+i,id=t.slots[s];return`<button data-act="slot" data-v="${s}" aria-pressed="${ui.pick===s}">${id?esc(nameOf(t,id)):'<span class="mut">Hueco (pasa directo)</span>'}</button>`}).join('')}</div></div>`).join('')}</div>`;
 const list=byTime(inRound(c,ui.round)),byes=c.rounds[ui.round].filter(m=>m.bye);
 return`<h2>Partidos</h2><div class="chips" role="group" aria-label="Ronda">${c.rounds.map((_,r)=>`<button data-act="round" data-v="${r}" aria-pressed="${r===ui.round}">${roundName(c,r)}</button>`).join('')}</div>
-<div class="row"><p class="mut" style="flex:1 1 220px">Toca el equipo que ha ganado y pasa solo a la siguiente ronda.</p><button data-act="move">Mover equipos</button></div>
+<div class="row"><p class="mut" style="flex:1 1 220px">Toca el equipo que ha ganado y pasa solo a la siguiente ronda.</p><button data-act="move">Mover equipos</button></div>${window.NUBE?'<p class="mut">Lo que guardes aquí se ve al momento en la <a href="/clasificacion" target="_blank" rel="noopener" style="color:inherit">clasificación en directo</a>.</p>':''}
 <div class="ms">${list.map(m=>{const ok=m.a&&m.b;return`<article class="m" data-k="${m.k}"><h3>${m.k==='3p'?'Tercer puesto':c.rounds[m.r].length>1?roundName(c,m.r)+' '+(m.m+1):'Final'}</h3>
 ${[m.a,m.b].map((id,i)=>`<div class="t"><button data-act="win" data-v="${i}" class="${m.w===null?'':m.w===i?'win':'lose'}" aria-pressed="${m.w===i}" ${ok?'':'disabled'}>${id?esc(nameOf(t,id)):'Por decidir'}</button><input id="s-${m.k}-${i}" data-s="${i}" inputmode="numeric" maxlength="3" value="${esc(m.s[i])}" ${ok?'':'disabled'} aria-label="${ui.sport==='voley'?'Sets':'Goles'} de ${id?esc(nameOf(t,id)):'por decidir'}"></div>`).join('')}
 <div class="when"><label>Día<input type="date" id="d-${m.k}" data-r="d" value="${esc(m.d)}"></label><label>Hora<input type="time" id="h-${m.k}" data-r="h" value="${esc(m.h)}"></label><label>Lugar o pista<input id="p-${m.k}" data-r="p" value="${esc(m.p)}"></label></div>
@@ -399,6 +407,8 @@ ${miss?`<div class="note"><p>${ui.kind==='partido'?'Este partido todavía no tie
 <div class="f2"><div class="stack" style="gap:5px"><b style="font-size:14px">Fondo</b>${seg('theme',E().theme,[['crema','Crema'],['negro','Negro'],['rojo','Rojo']],'Fondo')}</div>
 ${ui.kind!=='cuadro'&&ui.mode==='ganador'?`<div class="stack" style="gap:5px"><b style="font-size:14px">Marca del ganador</b>${seg('mark',E().mark,[['rodeado','Rodeado'],['relleno','Relleno']],'Marca del ganador')}</div>`:''}</div>
 <div class="stack" style="gap:5px"><b style="font-size:14px">Imagen</b><div class="chips" role="group" aria-label="Imagen">${[['auto','Automática'],['balon','Balón'],['copa','Copa'],['llamas','Solo llamas'],['no','Sin imagen']].map(([v,n])=>`<button data-act="img" data-v="${v}" aria-pressed="${v===(E().img||'auto')}">${n}</button>`).join('')}</div></div>
+${(k=>k==='no'?'':[...(k==='llamas'?['llamas-suelo']:[TB(k),TL(k)])].filter(t=>IMG[t]?.length>1).map(t=>`<div class="stack" style="gap:5px"><b style="font-size:14px">${{'balon-futbol':'Balón','balon-voley':'Balón',copa:'Copa'}[t]||'Llamas'}</b><div class="tira min" role="group">${IMG[t].map((f,i)=>`<button data-act="imid" data-t="${t}" data-v="${f.id}" aria-pressed="${elige(t).id===f.id}" aria-label="Imagen ${i+1}"><img src="imagenes/${t}--${f.id}-mini.webp" alt="" width="64" height="64" loading="lazy"></button>`).join('')}</div></div>`).join(''))(tipo(ui.mode==='ganador'&&ui.kind!=='cuadro'))}
+<div class="stack" style="gap:8px"><label class="ck"><input type="checkbox" id="logo" ${LOGO()&&E().logo!==false?'checked':''} ${LOGO()?'':'disabled'}>Logotipo de la organización</label>${!LOGO()?`<p class="mut">${IMG.logo?'No hay logotipo para este fondo.':'Aún no hay logotipo. Súbelo a la carpeta «logo» de GitHub y aparecerá aquí.'}</p>`:E().logo!==false?seg('logot',E().logoT?'1':'0',[['0','Original'],['1','Una tinta']],'Color del logotipo'):''}</div>
 <label class="ck"><input type="checkbox" id="crest" ${E().crest!==false?'checked':''}>Escudos</label>
 ${ui.kind!=='cuadro'&&FOTOS.length&&!fotosDe(ui.sport).length?`<p class="note">Aún no hay fotos de fondo de vóley.</p>`:''}${ui.kind!=='cuadro'&&fotosDe(ui.sport).length?`<div class="stack" style="gap:8px"><label class="ck"><input type="checkbox" id="foto" ${E().foto!==false?'checked':''}>Foto de fondo</label>${E().foto!==false?`<div class="tira" role="group" aria-label="Foto"><button data-act="fotoid" data-v="auto" aria-pressed="${!fotosDe(ui.sport).some(f=>f.id===E().fotoId)}">Variada</button>${fotosDe(ui.sport).map((f,i)=>`<button data-act="fotoid" data-v="${f.id}" aria-pressed="${E().fotoId===f.id}" aria-label="Foto ${i+1}"><img src="fondos/${f.id}-mini.webp" alt="" width="54" height="96" loading="lazy"></button>`).join('')}</div>`:''}</div>`:''}
 <label class="ck"><input type="checkbox" id="grain" ${E().grain!==false?'checked':''}>Textura de grano</label>`},
@@ -427,15 +437,17 @@ const order=t=>t.slots.filter(Boolean);
 function addTeam(name){change(t=>{if(t.teams.length>=MAX){toast('El máximo son '+MAX+' equipos.');return false}
   return mete(t,{id:uid(),name})})}
 const A={
-  sport(v){ui.sport=v;ui.round=0;ui.match='0-0';ui.move=false;ui.pick=null;render()},
+  sport(v){ui.imp=false;ui.sport=v;ui.round=0;ui.match='0-0';ui.move=false;ui.pick=null;render()},
   tab(v){ui.tab=v;ui.move=false;render();scrollTo(0,0)},
   kind(v){ui.kind=v;render()}, mode(v){ui.mode=v;render()}, round(v){ui.round=+v;render()},
-  theme(v){E().theme=v;save('estilo');render()}, mark(v){E().mark=v;save('estilo');render()}, img(v){E().img=v;save('estilo');render()}, fotoid(v){E().fotoId=v;save('estilo');const x=$('.tira')?.scrollLeft;render();if($('.tira'))$('.tira').scrollLeft=x},
+  theme(v){E().theme=v;save('estilo');render()}, mark(v){E().mark=v;save('estilo');render()}, img(v){E().img=v;save('estilo');render()}, imid(v,el){E()['im_'+el.dataset.t]=v;save('estilo');render()}, logot(v){E().logoT=v==='1';save('estilo');render()}, fotoid(v){E().fotoId=v;save('estilo');const x=$('.tira')?.scrollLeft;render();if($('.tira'))$('.tira').scrollLeft=x},
   empty(){change(t=>{t.teams=[];t.ex=false;rebuild(t,[])},'Lista vacía.');recibe()},
   edit(v){ui.edit=ui.edit===v?null:v;render();$('#co-'+CSS.escape(v))?.focus()},
   same(v){change(t=>{delete team(t,v).corto});iguala(ui.sport)},
   orig(v){change(t=>{const x=team(t,v);x.name=x.orig});iguala(ui.sport)},
   addins(v){const i=INS.find(q=>q.id===v),k=ui.sport;if(i)change(t=>{if(t.teams.length>=MAX){toast('El máximo son '+MAX+' equipos.');return false}const m=mete(t,deIns(i,k));t.vistas=[...new Set([...(t.vistas||[]),i.id])];return m},'Equipo añadido.')},
+  async imp(){ui.imp=!ui.imp;render();if(ui.imp){try{await db?.refresca?.()}catch{}if(ui.imp&&ui.tab==='equipos')render()}},
+  impok(){const k=ui.sport,l=suyas(k);if(!l.length)return;ui.imp=false;change(t=>{t.teams=l.slice(0,MAX).map(i=>deIns(i,k));t.ex=false;t.vistas=l.map(i=>i.id);rebuild(t,t.teams.map(x=>x.id))},l.length>MAX?`Importados los ${MAX} primeros equipos de ${l.length}. El máximo son ${MAX}.`:l.length===1?'Importado un equipo.':`Importados ${l.length} equipos.`)},
   bulk(){ui.bulk=!ui.bulk;render();$('#bulk')?.focus()},
   bulkok(){const n=$('#bulk').value.split(/\n/).map(s=>s.trim()).filter(Boolean);if(n.length<2)return toast('Pon al menos dos equipos.');if(n.length>MAX)return toast('El máximo son '+MAX+' equipos.');ui.bulk=false;change(t=>{t.teams=n.map(name=>({id:uid(),name}));t.ex=false;rebuild(t,t.teams.map(x=>x.id))},'Cuadro creado con '+n.length+' equipos.')},
   shuffle(){change(t=>{const a=t.teams.map(x=>x.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}rebuild(t,a)},'Cruces sorteados de nuevo.')},
@@ -472,6 +484,7 @@ document.addEventListener('change',async e=>{const el=e.target,d=el.dataset;
   else if(el.id==='third')change(t=>{t.third=el.checked});
   else if(el.id==='caps'){E().caps=el.checked;typed('estilo')}
   else if(d.team||d.corto)setTimeout(repinta,0);
+  else if(el.id==='logo'){E().logo=el.checked;typed('estilo');render();$('#logo')?.focus()}
   else if(el.id==='crest'){E().crest=el.checked&&'tinta';typed('estilo');render();$('#crest')?.focus()}
   else if(el.id==='foto'){E().foto=el.checked;typed('estilo');render();$('#foto')?.focus()}
   else if(el.id==='grain'){E().grain=el.checked;typed('estilo')}
