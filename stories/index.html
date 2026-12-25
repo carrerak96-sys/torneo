@@ -113,11 +113,11 @@ const nameOf=(t,id)=>t.teams.find(x=>x.id===id)?.name||'';
    Cada equipo guarda la ficha de su escudo (e). El nombre de dentro es el del equipo, salvo que tenga uno propio (corto). */
 const X=window.Escudo, team=(t,id)=>t.teams.find(x=>x.id===id), crests=new Map();
 const ficha=x=>{const f=x?.e&&X.sanea(x.e);return f?X.conNombre(f,x.corto??x.name):null};
-const una=()=>E().crest!=='color', tin=()=>({R:E().red,B:E().bone,K:E().black}), conTinta=f=>una()?{...f,gama:'tinta'}:f, dibujo=x=>{const f=ficha(x);return f?X.svg(conTinta(f),{tintas:tin(),tinta:'currentColor',titulo:'Escudo de '+x.name}):''};
+const tin=()=>({R:E().red,B:E().bone,K:E().black}), conTinta=f=>({...f,gama:'tinta'}), dibujo=x=>{const f=ficha(x);return f?X.svg(conTinta(f),{tintas:tin(),tinta:'currentColor',titulo:'Escudo de '+x.name}):''};
 const tiene=(t,id)=>E().crest!==false&&!!ficha(team(t,id)), CR=460/496;
-function crest(x,ink='#000000'){let f=ficha(x);if(!f)return null;f=conTinta(f);const k=JSON.stringify([f,tin(),una()&&ink]);let c=crests.get(k);
+function crest(x,ink='#000000'){let f=ficha(x);if(!f)return null;f=conTinta(f);const k=JSON.stringify([f,tin(),ink]);let c=crests.get(k);
   if(!c){if(crests.size>300)crests.clear();const img=new Image();c={img,ok:false};crests.set(k,c);c.p=new Promise(r=>{img.onload=()=>{c.ok=true;r();clearTimeout(crest.t);crest.t=setTimeout(draw,20)};img.onerror=r});
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(X.svg(f,{tintas:tin(),tinta:ink,...(una()?{}:{filo:E().bone}),lado:640}))}
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(X.svg(f,{tintas:tin(),tinta:ink,lado:640}))}
   return c}
 function pone(t,id,x,y,h,al=1,ink){const c=crest(team(t,id),ink);if(!c?.ok)return;g.save();g.globalAlpha=al;g.drawImage(c.img,x,y-h/2,h*CR,h);g.restore()} // x: borde izquierdo, y: centro
 const escudosListos=()=>E().crest===false?null:Promise.all([...crests.values()].map(c=>c.p));
@@ -307,18 +307,18 @@ function drawMatch(P,m,win){
   const top=titular(P,win?(isF?'Campeón':'Ganador'):matchTitle(c,m),win?r0:a2,a1,win?175:185);
   const info=win?'':[day(m.d),hour(m.h),m.p].filter(Boolean).join('   '), y0=top+36, y1=(centro?BOT-20:lim)-(info?96:0), mid=(y0+y1)/2, hueco=centro?192:win?92:56, bh=(y1-y0)/2-hueco, con=tiene(t,m.a)||tiene(t,m.b);
   if(centro){const w=350;arte(P,k,W/2,mid,w);line(L,mid,W/2-w*.8,mid,P.fg);line(W/2+w*.8,mid,RR,mid,P.fg);const h=70;tag(P,E().vs||'vs',W/2,mid-h/2,h)}
-  else{const sc=res&&scored(m)?`${m.s[0]} - ${m.s[1]}`:null,v=sc||up1(E().vs||'vs'),z=sc?128:60,vw=wid(v,'tf',z)/2+34;txt(v,W/2,mid,'tf',z,P.fg,'center');line(L,mid,W/2-vw,mid,P.fg);line(W/2+vw,mid,RR,mid,P.fg)}
-  [[m.a,-1,0,P.fg],[m.b,1,1,P.alt]].forEach(([id,d,i,col])=>{
+  else{const sc=res&&scored(m)?`${m.s[0]} - ${m.s[1]}`:null,v=sc||up1(E().vs||'vs'),z=sc?128:60,vw=wid(v,'tf',z)/2+34;txt(v,W/2,mid,'tf',z,sc?P.fg:P.alt,'center');line(L,mid,W/2-vw,mid,P.fg);line(W/2+vw,mid,RR,mid,P.fg)}
+  [[m.a,-1,0],[m.b,1,1]].forEach(([id,d,i])=>{
     const s=up1(nameOf(t,id)||'Por decidir'),y=mid+d*(hueco+bh/2),won=res&&m.w===i,al=res&&!won?.5:id?1:.6,fill=won&&E().mark==='relleno';
     if(con){ // con escudo: uno a cada lado
       const ce=tiene(t,id),ch=Math.min(bh-(win?40:6),330),cw=ce?ch*CR+30:0,off=win?26:0,b=block(s,RR-L-cw-off*2,ch*.8,300),tw=cw+b.w,x0=i?RR-off-tw:L+off;
       if(fill){g.fillStyle=P.hi;g.fillRect(x0-40,y-ch/2-18,tw+80,ch+36)}
       if(ce)pone(t,id,i?RR-off-ch*CR:x0,y,ch,res&&!won?.5:1,fill?P.hiT:P.ink);
-      drawBlock(b,i?RR-off-cw:x0+cw,y,fill?P.hiT:res?P.fg:col,i?'right':'left',al);
+      drawBlock(b,i?RR-off-cw:x0+cw,y,fill?P.hiT:P.fg,i?'right':'left',al);
       if(won&&!fill)ring(x0+tw/2,y,Math.min(W-34,tw+120),ch+56,P.alt,14)
     }else{const b=block(s,RR-L-(win?110:0),bh-(win?60:10),win?330:420);
       if(fill){const pw=Math.min(RR-L+60,b.w+110);g.fillStyle=P.hi;g.fillRect(W/2-pw/2,y-b.h/2-45,pw,b.h+90)}
-      drawBlock(b,W/2,y,fill?P.hiT:res?P.fg:col,'center',al);if(won&&!fill)ring(W/2,y,Math.min(W-60,b.w+150),b.h+120,P.alt,14)}
+      drawBlock(b,W/2,y,fill?P.hiT:P.fg,'center',al);if(won&&!fill)ring(W/2,y,Math.min(W-60,b.w+150),b.h+120,P.alt,14)}
   });
   if(info)txt(info,W/2,y1+58,'bf',fit(info,'bf',46,RR-L),P.sm,'center');
   pie(P);
@@ -399,7 +399,7 @@ ${miss?`<div class="note"><p>${ui.kind==='partido'?'Este partido todavía no tie
 <div class="f2"><div class="stack" style="gap:5px"><b style="font-size:14px">Fondo</b>${seg('theme',E().theme,[['crema','Crema'],['negro','Negro'],['rojo','Rojo']],'Fondo')}</div>
 ${ui.kind!=='cuadro'&&ui.mode==='ganador'?`<div class="stack" style="gap:5px"><b style="font-size:14px">Marca del ganador</b>${seg('mark',E().mark,[['rodeado','Rodeado'],['relleno','Relleno']],'Marca del ganador')}</div>`:''}</div>
 <div class="stack" style="gap:5px"><b style="font-size:14px">Imagen</b><div class="chips" role="group" aria-label="Imagen">${[['auto','Automática'],['balon','Balón'],['copa','Copa'],['llamas','Solo llamas'],['no','Sin imagen']].map(([v,n])=>`<button data-act="img" data-v="${v}" aria-pressed="${v===(E().img||'auto')}">${n}</button>`).join('')}</div></div>
-<div class="stack" style="gap:5px"><b style="font-size:14px">Escudos</b>${seg('crest',E().crest===false?'no':una()?'tinta':'color',[['tinta','Una tinta'],['color','En color'],['no','Sin escudos']],'Escudos')}</div>
+<label class="ck"><input type="checkbox" id="crest" ${E().crest!==false?'checked':''}>Escudos</label>
 ${ui.kind!=='cuadro'&&FOTOS.length&&!fotosDe(ui.sport).length?`<p class="note">Aún no hay fotos de fondo de vóley.</p>`:''}${ui.kind!=='cuadro'&&fotosDe(ui.sport).length?`<div class="stack" style="gap:8px"><label class="ck"><input type="checkbox" id="foto" ${E().foto!==false?'checked':''}>Foto de fondo</label>${E().foto!==false?`<div class="tira" role="group" aria-label="Foto"><button data-act="fotoid" data-v="auto" aria-pressed="${!fotosDe(ui.sport).some(f=>f.id===E().fotoId)}">Variada</button>${fotosDe(ui.sport).map((f,i)=>`<button data-act="fotoid" data-v="${f.id}" aria-pressed="${E().fotoId===f.id}" aria-label="Foto ${i+1}"><img src="fondos/${f.id}-mini.webp" alt="" width="54" height="96" loading="lazy"></button>`).join('')}</div>`:''}</div>`:''}
 <label class="ck"><input type="checkbox" id="grain" ${E().grain!==false?'checked':''}>Textura de grano</label>`},
 estilo(){const e=E();const col=(k,n)=>`<label>${n}<span class="col"><input type="color" id="c-${k}" data-c="${k}" value="${esc(e[k])}" aria-label="${n}"><input id="x-${k}" data-x="${k}" value="${esc(e[k])}" maxlength="7" aria-label="Código de ${n}"></span></label>`;
@@ -430,7 +430,7 @@ const A={
   sport(v){ui.sport=v;ui.round=0;ui.match='0-0';ui.move=false;ui.pick=null;render()},
   tab(v){ui.tab=v;ui.move=false;render();scrollTo(0,0)},
   kind(v){ui.kind=v;render()}, mode(v){ui.mode=v;render()}, round(v){ui.round=+v;render()},
-  theme(v){E().theme=v;save('estilo');render()}, mark(v){E().mark=v;save('estilo');render()}, img(v){E().img=v;save('estilo');render()}, fotoid(v){E().fotoId=v;save('estilo');const x=$('.tira')?.scrollLeft;render();if($('.tira'))$('.tira').scrollLeft=x}, crest(v){E().crest=v==='no'?false:v;save('estilo');render()},
+  theme(v){E().theme=v;save('estilo');render()}, mark(v){E().mark=v;save('estilo');render()}, img(v){E().img=v;save('estilo');render()}, fotoid(v){E().fotoId=v;save('estilo');const x=$('.tira')?.scrollLeft;render();if($('.tira'))$('.tira').scrollLeft=x},
   empty(){change(t=>{t.teams=[];t.ex=false;rebuild(t,[])},'Lista vacía.');recibe()},
   edit(v){ui.edit=ui.edit===v?null:v;render();$('#co-'+CSS.escape(v))?.focus()},
   same(v){change(t=>{delete team(t,v).corto});iguala(ui.sport)},
@@ -472,6 +472,7 @@ document.addEventListener('change',async e=>{const el=e.target,d=el.dataset;
   else if(el.id==='third')change(t=>{t.third=el.checked});
   else if(el.id==='caps'){E().caps=el.checked;typed('estilo')}
   else if(d.team||d.corto)setTimeout(repinta,0);
+  else if(el.id==='crest'){E().crest=el.checked&&'tinta';typed('estilo');render();$('#crest')?.focus()}
   else if(el.id==='foto'){E().foto=el.checked;typed('estilo');render();$('#foto')?.focus()}
   else if(el.id==='grain'){E().grain=el.checked;typed('estilo')}
   else if(d.font){E()[d.font]=el.value;save('estilo');render();loadFonts()}
