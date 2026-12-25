@@ -1,5 +1,5 @@
 
-/* Conecta Stories con la base de datos compartida y pide la contraseña. */
+/* Conecta Stories con la base de datos compartida. */
 if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.hash);
 window.NUBE = (() => {
   const doc = {}, visto = {}, docs = {}; let ins = null, insJ = '', dentro, listo = new Promise(r => dentro = r), caja = null;
