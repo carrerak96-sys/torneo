@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marcador del torneo</title>
+<meta name="theme-color" content="#FF002C"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:Thunder;src:url(/thunder-extrabold-800-normal.woff) format("woff");font-weight:800;font-display:swap}
+@font-face{font-family:Thunder;src:url(/thunder-extrabold-800-italic.woff) format("woff");font-weight:800;font-style:italic;font-display:swap}
+@font-face{font-family:"Helvetica Neue";src:url(/helvetica-neue-400-normal.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Helvetica Neue";src:url(/helvetica-neue-700-normal.woff) format("woff");font-weight:700;font-display:swap}
+:root{color-scheme:light;--rojo:#FF002C;--crema:#F3F3E8;--negro:#000;--t:Thunder,Impact,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--crema);color:var(--negro);font:17px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}button{font:inherit;color:inherit;border:0;border-radius:0;background:none;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:4px solid var(--negro);outline-offset:3px}
+.b{min-height:56px;padding:8px 20px 4px;font:800 28px/1 var(--t);text-transform:uppercase;background:var(--negro);color:var(--crema)}.b.r{background:var(--rojo);color:var(--negro)}.b.c{background:var(--crema);color:var(--negro)}.b:disabled{opacity:.5}
+/* Entrada */
+#puerta{min-height:100vh;min-height:100dvh;background:var(--rojo);color:var(--crema);display:grid;place-items:center;padding:24px}#puerta form{width:min(100%,340px);display:grid;gap:16px}#puerta h1{font:800 64px/.9 var(--t);text-transform:uppercase}
+#puerta label{display:grid;gap:6px;font-weight:700}#puerta input{font:inherit;font-size:18px;padding:14px;border:0;border-radius:0;background:var(--crema);color:#000;width:100%}#puerta p{min-height:1.4em;font-weight:700}
+/* Lista de partidos */
+#lista header{background:var(--rojo);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:2}#lista h1{font:800 36px/1 var(--t);text-transform:uppercase;padding-top:.1em;flex:1}
+.dep{display:flex;gap:4px}.dep button{min-height:44px;padding:5px 13px 1px;background:#0000001f;font:800 23px/1 var(--t);text-transform:uppercase}.dep [aria-pressed=true]{background:var(--crema)}
+#pp{max-width:720px;margin:auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:28px}#pp section{display:grid;gap:8px}#pp h2{font:800 30px/1 var(--t);text-transform:uppercase}#pp>p,.sub{font-weight:700}
+.p{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;min-height:72px;padding:8px 14px 6px;background:var(--negro);color:var(--crema);font:800 26px/.92 var(--t);text-transform:uppercase;text-align:left}.p>:last-child{text-align:right}.p span{overflow-wrap:anywhere}
+.p i{font:800 20px/1 var(--t);font-style:italic;background:var(--rojo);color:#fff;padding:6px 9px 4px;text-align:center}.p i.g{font-style:normal;font-size:32px;background:none;color:inherit;padding:0 2px}.p.v{background:var(--rojo);color:#fff}.p.v i{background:var(--negro)}.p.v i.g{background:none}.p.f{background:none;color:var(--negro);box-shadow:inset 0 0 0 2px #00000059}.p.f i{color:var(--negro)}
+/* Marcador: dos mitades en espejo y el reloj en medio */
+#marc{position:fixed;inset:0;height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);overflow:hidden;background:var(--negro)}
+.m{display:flex;flex-direction:column;align-items:stretch}.m.a{background:var(--negro);color:var(--crema);padding-top:env(safe-area-inset-top)}.m.z{background:var(--crema);color:var(--negro);padding-bottom:env(safe-area-inset-bottom)}
+.n{display:flex;gap:10px;align-items:center;justify-content:center;padding:12px 58px 0;min-height:54px;font:800 clamp(24px,8vw,46px)/.92 var(--t);text-transform:uppercase;text-align:center}.m.z .n{padding:0 16px 14px}.n svg{height:46px;width:43px;flex:none}.n span{overflow-wrap:anywhere;padding-top:.1em}
+.g{flex:1;min-height:0;display:grid;place-items:center;font-variant-numeric:tabular-nums;overflow:hidden;container-type:size}.g b{display:block;font:800 min(122cqh,60vw)/.7 var(--t);padding-top:.1em}.g b.s{animation:s .28s ease-out}@keyframes s{0%{transform:scale(1.14)}}
+.bs{display:grid;grid-template-columns:9fr minmax(52px,1fr);height:clamp(78px,14vh,130px);flex:none}.bs button{font:800 clamp(46px,8vh,72px)/1 var(--t);padding-top:.1em}.bs .mas{background:var(--rojo);color:var(--negro)}.bs .mas:active:not(:disabled){background:#fff}
+.bs .menos{font-size:28px;background:#3a3836;color:var(--crema)}.m.z .bs .menos{background:#cfcfc2;color:var(--negro)}.bs button:disabled{opacity:.38;cursor:default}.bs :focus-visible{outline-color:#fff;outline-offset:-7px}
+#reloj{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch;background:var(--negro);color:var(--crema);padding:6px;border-block:3px solid var(--crema)}#reloj time{font:800 44px/1 var(--t);font-variant-numeric:tabular-nums;padding:7px 8px 0;min-width:112px;text-align:center;align-self:center}#reloj time.q{opacity:.55}
+#reloj .b{min-height:52px;padding-inline:6px;font-size:clamp(20px,5.8vw,27px)}#reloj .uno{grid-column:2/-1}#reloj :focus-visible{outline-color:var(--rojo)}
+#sale{position:absolute;top:calc(env(safe-area-inset-top) + 6px);left:4px;width:52px;height:52px;color:var(--crema);display:grid;place-items:center}#sale svg{width:26px}#red{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;font-size:13px;font-weight:700;color:var(--crema);background:var(--rojo);padding:5px 8px}
+@media(orientation:landscape) and (max-height:560px){#marc{grid-template:minmax(0,1fr) auto/1fr 1fr}#reloj{grid-area:2/1/3/3}.m.a{grid-area:1/1}.m.z{grid-area:1/2}.m.z{flex-direction:column}.m.z .n{order:-1;padding:12px 16px 0}.m.z .g{order:0}.m.z .bs{order:1}.bs{height:64px}}
+dialog{border:0;padding:24px;width:min(92vw,420px);background:var(--crema);color:var(--negro)}dialog::backdrop{background:#000b}dialog h2{font:800 38px/.95 var(--t);text-transform:uppercase}dialog div{display:grid;gap:10px}dialog .b{width:100%;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.g b.s{animation:none}}
+</style></head><body>
+<div id="puerta" hidden><form><h1>Marcador</h1><label>Contraseña<input type="password" name="c" autocomplete="current-password" required></label><p role="alert"></p><button class="b">Entrar</button></form></div>
+<div id="lista" hidden><header><h1>Marcador</h1><div class="dep" role="group" aria-label="Deporte"><button data-dep="futbol">Fútbol</button><button data-dep="voley">Vóley</button></div></header><main id="pp"></main></div>
+<main id="marc" hidden></main>
+<dialog id="dlg"><div></div></dialog>
+<script src="/fuente.js"></script><script src="/simbolos.js"></script><script src="/escudo.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),X=window.Escudo;
+const mem={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+/* Cada móvil tiene su identificador: así el servidor sabe quién entró primero en cada partido */
+let ap=mem.get('marcador-aparato');if(!/^[a-z0-9]{16,40}$/.test(ap||'')){ap=[...crypto.getRandomValues(new Uint8Array(20))].map(x=>(x%36).toString(36)).join('');mem.set('marcador-aparato',ap)}
+let dep=mem.get('marcador-deporte')==='voley'?'voley':'futbol',D=null,P=null; // P: el partido que lleva este móvil
+const pide=async(m,b)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch('/api/marcador',{method:m,cache:'no-store',signal:c.signal,headers:{'x-aparato':ap,...(b?{'content-type':'application/json'}:{})},body:b&&JSON.stringify(b)});return{ok:r.ok,st:r.status,j:await r.json().catch(()=>({}))}}finally{clearTimeout(t)}};
+const ve=id=>{for(const x of ['puerta','lista','marc'])$('#'+x).hidden=x!==id;if(id==='puerta')$('#puerta input').focus()};
+const esc1=e=>{const f=e?.e&&X.sanea(e.e);return f?X.svg({...X.conNombre(f,e.corto??e.name),gama:'tinta'},{tinta:'currentColor',titulo:'Escudo de '+e.name}):''};
+
+/* ---------- Entrada ---------- */
+$('#puerta form').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button'),p=f.querySelector('p');b.disabled=true;p.textContent='';
+  try{const r=await fetch('/api/entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clave:f.c.value})});if(r.ok){f.reset();await carga(true)}else p.textContent=r.status===401?'Esa contraseña no es.':r.status===429?'Demasiados intentos. Prueba dentro de un rato.':'No se ha podido entrar. Prueba otra vez.'}catch{p.textContent='No hay conexión. Prueba otra vez.'}b.disabled=false};
+
+/* ---------- Lista ---------- */
+async function carga(ir){const r=await pide('GET');if(r.st===401)return ve('puerta');if(!r.ok)throw 0;D=r.j;
+  if(ir){if(!D[dep].lista.length&&D[dep==='voley'?'futbol':'voley'].lista.length)dep=dep==='voley'?'futbol':'voley';const h=/^#(futbol|voley)-(\d+-\d+|3p)$/.exec(location.hash);if(h){dep=h[1];const m=D[dep].lista.find(x=>x.k===h[2]);if(m&&m.w===null&&m.vivo?.mio)return entra(m)}location.hash&&history.replaceState(null,'',location.pathname)}
+  if(!P){ve('lista');pinta()}}
+function pinta(){for(const b of document.querySelectorAll('[data-dep]'))b.setAttribute('aria-pressed',b.dataset.dep===dep);const l=D[dep].lista,viv=l.filter(m=>m.w===null&&m.vivo&&(m.vivo.t>0||!m.vivo.libre)),fin=l.filter(m=>m.w!==null),por=l.filter(m=>m.w===null&&!viv.includes(m));
+  const fila=(m,c)=>`<button class="p ${c}" data-k="${m.k}"><span>${esc(m.a.name)}</span><i class="${c?'g':''}">${c==='v'?m.vivo.ga+' - '+m.vivo.gb:c==='f'?esc(m.s[0])+' - '+esc(m.s[1]):'contra'}</i><span>${esc(m.b.name)}</span></button>`;
+  const rondas=[...new Set(por.map(m=>m.ronda))];
+  $('#pp').innerHTML=l.length?(viv.length?`<section><h2>En juego</h2>${viv.map(m=>fila(m,'v')).join('')}</section>`:'')+rondas.map(r=>`<section><h2>${r}</h2>${por.filter(m=>m.ronda===r).map(m=>fila(m,'')).join('')}</section>`).join('')+(!por.length&&!viv.length?'<p>No queda ningún partido por jugar.</p>':'')+(fin.length?`<section><h2>Terminados</h2>${fin.reverse().map(m=>fila(m,'f')).join('')}</section>`:''):'<p>Todavía no hay partidos. Aparecerán aquí cuando el cuadro tenga equipos.</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.dep){dep=b.dataset.dep;mem.set('marcador-deporte',dep);pinta()}else if(b.dataset.k){const m=D[dep].lista.find(x=>x.k===b.dataset.k);if(m)m.w===null?entra(m):reabre(m)}});
+function pregunta(t,x,op){const d=$('#dlg');d.firstElementChild.innerHTML=`<h2>${t}</h2>${x?`<p>${x}</p>`:''}${op.map(([n,c],i)=>`<button class="b ${c||''}" data-o="${i}">${n}</button>`).join('')}`;d.returnValue='';d.showModal();
+  return new Promise(ok=>{const fin=v=>{d.onclick=d.oncancel=null;if(d.open)d.close();ok(v)};d.onclick=e=>{const b=e.target.closest('[data-o]');if(b)fin(+b.dataset.o)};d.oncancel=e=>{e.preventDefault();fin(-1)}})}
+async function reabre(m){if(!m.reabre)return pregunta('Partido terminado','Ya se ha jugado algo de la ronda siguiente. Si hay que corregirlo, hazlo en Stories.',[['Vale']]);
+  if(await pregunta('Partido terminado',`${esc(m.a.name)} ${esc(m.s[0])} - ${esc(m.s[1])} ${esc(m.b.name)}. Si lo reabres, el ganador deja de pasar de ronda hasta que lo finalices otra vez.`,[['Reabrir','r'],['Cancelar']])===0)entra(m,{reabre:true})}
+let entrando=false;
+async function entra(m,o={}){if(entrando)return;entrando=true;try{const r=await pide('POST',{op:'toma',d:dep,k:m.k,...o});
+    if(r.st===401)return ve('puerta');
+    if(r.st===423){const v=r.j,l=v.quieto>=120;const q=await pregunta('Lo lleva otro móvil',`Ese móvil entró primero. Van ${v.ga} - ${v.gb}.${l?` Lleva ${Math.floor(v.quieto/60)} minutos sin dar señal, así que puedes seguir tú.`:' Cuando salga o finalice, podrás entrar tú.'}`,l?[['Seguir yo','r'],['Volver']]:[['Volver']]);entrando=false;if(l&&q===0)return entra(m,{relevo:true});return carga().catch(()=>{})}
+    if(!r.ok){await pregunta('No se puede abrir',r.j.por==='terminado'?'Este partido ya está terminado.':'El cuadro ha cambiado. Vuelve a elegir el partido.',[['Vale']]);return carga().catch(()=>{})}
+    abre(m,r.j)}catch{await pregunta('Sin conexión','No se ha podido abrir el partido. Prueba otra vez.',[['Vale']])}finally{entrando=false}}
+
+/* ---------- Marcador ---------- */
+const PEND='marcador-pendiente';
+function abre(m,v){P={d:dep,k:m.k,a:m.a,b:m.b,g:[v.ga,v.gb],ms:v.t,desde:v.run?Date.now():0,sucio:false,mal:false};
+  try{const q=JSON.parse(mem.get(PEND));if(q&&q.d===P.d&&q.k===P.k&&q.a===P.a.id&&q.b===P.b.id&&Date.now()-q.en<36e5){P.g=q.g;P.ms=q.ms;P.desde=q.desde;P.sucio=true}}catch{} // lo que quedó sin enviar
+  history.replaceState(null,'','#'+P.d+'-'+P.k);
+  const mitad=(i,c)=>{const e=i?P.b:P.a,n=`<div class="n">${esc1(e)}<span>${esc(e.name)}</span></div>`,g=`<div class="g" role="status" aria-label="Tanteo de ${esc(e.name)}"><b id="g${i}"></b></div>`,b=`<div class="bs"><button class="mas" data-g="${i}" data-v="1" aria-label="Sumar uno a ${esc(e.name)}">+1</button><button class="menos" data-g="${i}" data-v="-1" aria-label="Restar uno a ${esc(e.name)}">-1</button></div>`;return`<section class="m ${c}">${i?b+g+n:n+g+b}</section>`};
+  $('#marc').innerHTML=mitad(0,'a')+'<div id="reloj"></div>'+mitad(1,'z')+'<button id="sale" aria-label="Salir del partido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 4 7 12l8 8"/></svg></button><span id="red" role="status" hidden></span>';
+  $('#marc').style.touchAction='manipulation';ve('marc');mandos();tanteo();tic();despierta();if(P.sucio)envia()}
+const ms=()=>P.ms+(P.desde?Date.now()-P.desde:0),empezado=()=>P.desde||P.ms>0||P.g[0]||P.g[1];
+function mandos(){const r=$('#reloj');r.innerHTML=`<time id="t" role="timer"></time>`+(empezado()?`<button class="b c" id="play">${P.desde?'Parar':'Seguir'}</button><button class="b r" id="fin">Finalizar</button>`:'<button class="b r uno" id="play">Empezar partido</button>');for(const b of document.querySelectorAll('.bs button'))b.disabled=!empezado();tic()}
+function tanteo(i){for(const k of [0,1]){const e=$('#g'+k);if(e.textContent!==String(P.g[k])){e.textContent=P.g[k];if(k===i){e.className='';void e.offsetWidth;e.className='s'}}}if(empezado())document.querySelectorAll('.menos').forEach(b=>b.disabled=!P.g[b.dataset.g])}
+function tic(){if(!P)return;const s=Math.floor(ms()/1000),h=Math.floor(s/60),e=$('#t');if(!e)return;e.textContent=String(h).padStart(2,'0')+':'+String(s%60).padStart(2,'0');e.classList.toggle('q',!P.desde)}
+setInterval(tic,250);
+$('#marc').onclick=async e=>{const b=e.target.closest('button');if(!b||!P)return;
+  if(b.dataset.g){const i=+b.dataset.g,n=P.g[i]+ +b.dataset.v;if(n<0||n>999)return;P.g[i]=n;navigator.vibrate?.(b.dataset.v==='1'?35:[15,40,15]);tanteo(i);cambia()}
+  else if(b.id==='play'){if(P.desde){P.ms=ms();P.desde=0}else P.desde=Date.now();mandos();tanteo();cambia()}
+  else if(b.id==='fin')finaliza();
+  else if(b.id==='sale'){if(!P.sucio||await pregunta('Sin guardar','Aún no se ha enviado el último cambio. Si sales, se puede perder.',[['Quedarme','r'],['Salir']])===1){const p=P;cierra();try{await manda(p,'sal')}catch{}carga().catch(()=>{})}}};
+function cierra(){P=null;mem.set(PEND,null);clearTimeout(cambia.t);history.replaceState(null,'',location.pathname);duerme();ve('lista');if(D)pinta()}
+/* Guardado: se ve al instante y se envía el tanteo entero, así un reintento nunca suma dos veces */
+const manda=(p,op,w)=>pide('POST',{op,d:p.d,k:p.k,ga:p.g[0],gb:p.g[1],t:Math.round(p.ms+(p.desde?Date.now()-p.desde:0)),run:!!p.desde,...(w!=null?{w}:{})});
+function cambia(){P.sucio=true;mem.set(PEND,JSON.stringify({d:P.d,k:P.k,a:P.a.id,b:P.b.id,g:P.g,ms:P.ms,desde:P.desde,en:Date.now()}));clearTimeout(cambia.t);cambia.t=setTimeout(envia,350)}
+let yendo=false;
+async function envia(){if(!P||yendo)return;yendo=true;const p=P,f=JSON.stringify([p.g,p.desde,p.ms]);let r;try{r=await manda(p,'guarda')}catch{}yendo=false;if(P!==p)return;
+  if(r?.ok){p.mal=false;if(JSON.stringify([p.g,p.desde,p.ms])===f){p.sucio=false;mem.set(PEND,null)}else envia()}
+  else if(r&&[401,409,423].includes(r.st))return echa(r);
+  else{p.mal=true;p.sucio=true;clearTimeout(cambia.t);cambia.t=setTimeout(envia,3000)}
+  const e=$('#red');if(e){e.hidden=!p.mal;e.textContent='Sin conexión. Se guardará al volver.'}}
+async function echa(r){cierra();if(r.st===401)return ve('puerta');await pregunta(r.st===423?'Lo lleva otro móvil':'Partido cerrado',r.st===423?'Otro móvil ha seguido con este partido.':r.j.por==='terminado'?'Se ha puesto el resultado desde Stories.':'El cuadro ha cambiado y este cruce ya no existe.',[['Vale']]);carga().catch(()=>{})}
+setInterval(()=>{if(P){if(!P.sucio)envia()}else if(!document.hidden&&!$('#lista').hidden&&!$('#dlg').open)carga().catch(()=>{})},8000);
+async function finaliza(){const [a,b]=P.g,na=esc(P.a.name),nb=esc(P.b.name);let w=null;
+  if(a===b){const q=await pregunta(`Empate a ${a}`,'¿Quién pasa de ronda?',[[na,'r'],[nb,'r'],['Seguir jugando']]);if(q!==0&&q!==1)return;w=q}
+  else if(await pregunta(`Gana ${a>b?na:nb}`,`${na} ${a} - ${b} ${nb}`,[['Finalizar partido','r'],['Seguir jugando']])!==0)return;
+  const p=P;if(!p)return;const bt=$('#fin');bt.disabled=true;bt.textContent='Guardando…';clearTimeout(cambia.t);while(yendo)await new Promise(r=>setTimeout(r,60));if(P!==p)return;yendo=true;let r;for(let i=0;i<3&&!r;i++)try{r=await manda(p,'fin',w)}catch{await new Promise(r=>setTimeout(r,800))}yendo=false;
+  if(r?.ok){cierra();await carga().catch(()=>{});return pregunta('Partido guardado',`${na} ${a} - ${b} ${nb}. Ya está en la clasificación.`,[['Volver a los partidos']])}
+  if(r&&[401,409,423].includes(r.st))return echa(r);mandos();tanteo();cambia();pregunta('Sin conexión','No se ha podido finalizar. El tanteo sigue aquí: prueba otra vez.',[['Vale']])}
+/* La pantalla no se apaga mientras se lleva un partido */
+let luz=null;async function despierta(){try{luz=await navigator.wakeLock?.request('screen')}catch{}}function duerme(){luz?.release?.().catch(()=>{});luz=null}
+addEventListener('visibilitychange',()=>{if(!document.hidden){if(P){despierta();tic();envia()}else if(D)carga().catch(()=>{})}});addEventListener('online',()=>P&&envia());
+carga(true).catch(function otra(){$('#pp').innerHTML='<p>No hay conexión. Se vuelve a intentar solo.</p>';ve('lista');setTimeout(()=>carga(true).catch(otra),4000)});
+}
+</script></body></html>
