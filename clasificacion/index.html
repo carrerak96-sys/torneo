@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clasificación del torneo</title>
+<meta name="description" content="Cuadro, horarios y resultados en directo de los torneos de fútbol y vóley.">
+<meta name="theme-color" content="#FF002C">
+<style>
+@font-face{font-family:Thunder;src:url(/thunder-extrabold-800-normal.woff) format("woff");font-weight:800;font-display:swap}
+@font-face{font-family:Thunder;src:url(/thunder-extrabold-800-italic.woff) format("woff");font-weight:800;font-style:italic;font-display:swap}
+@font-face{font-family:"Helvetica Neue";src:url(/helvetica-neue-400-normal.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Helvetica Neue";src:url(/helvetica-neue-700-normal.woff) format("woff");font-weight:700;font-display:swap}
+:root{color-scheme:light;--rojo:#FF002C;--crema:#F3F3E8;--negro:#000;--px:max(16px,3vw,env(safe-area-inset-left))}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--crema);color:var(--negro);font:16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0;font-weight:inherit}button{font:inherit;color:inherit;border:0;border-radius:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--negro);outline-offset:3px}
+header{background:var(--rojo);padding:calc(18px + env(safe-area-inset-top)) var(--px) 18px;display:grid;gap:16px;align-items:end}
+h1{font:800 clamp(64px,19vw,120px)/.8 Thunder,Impact,sans-serif;text-transform:uppercase;padding-top:.12em}
+h1 span{display:block;font-size:.5em;line-height:.9;text-transform:none;color:var(--crema);margin:-.22em 0 0 .5em;position:relative}
+.dir{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px;font-weight:700}.dir b{background:var(--negro);color:var(--crema);font:italic 800 21px/1 Thunder,Impact,sans-serif;text-transform:uppercase;padding:6px 11px 5px}
+.dep{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:420px}.dep button{min-height:52px;background:#0000001f;font:800 27px/1 Thunder,Impact,sans-serif;text-transform:uppercase;padding-top:4px}.dep [aria-pressed=true]{background:var(--crema)}
+#rondas{position:sticky;top:0;z-index:3;background:var(--negro);color:var(--crema);display:flex;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--px) - 12px)}#rondas::-webkit-scrollbar{display:none}
+#rondas button{flex:1 0 auto;min-height:52px;padding:6px 12px 2px;font:800 22px/1 Thunder,Impact,sans-serif;text-transform:uppercase;border-bottom:4px solid transparent;white-space:nowrap}#rondas [aria-pressed=true]{border-color:var(--rojo)}#rondas :focus-visible{outline-color:var(--crema);outline-offset:-5px}
+.camp{background:var(--rojo);margin:22px var(--px) 0;padding:12px 18px;display:flex;gap:14px;align-items:center;font-weight:700}.camp svg{height:74px;width:auto;flex:none}.camp strong{display:block;font:800 clamp(38px,9vw,64px)/.9 Thunder,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.vac{padding:48px var(--px);font-size:20px;font-weight:700;max-width:34em}
+#cuadro{flex:1;display:flex;align-items:stretch}
+.col{display:flex;flex-direction:column}.col h2{font:800 30px/1 Thunder,Impact,sans-serif;text-transform:uppercase;padding-bottom:12px}
+.c{display:grid;align-content:center;position:relative}.m{display:grid;gap:3px;position:relative}
+.f{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:46px;padding:4px 13px 4px 9px;background:var(--negro);color:var(--crema)}
+.f svg{height:36px;width:34px;display:block}.f .n{font:800 25px/.95 Thunder,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere;padding-top:.12em}.f .r{font:800 33px/1 Thunder,Impact,sans-serif;padding-top:.1em}
+.f.si{background:var(--rojo);color:#fff}.f.no,.f.pd{background:none;color:var(--negro);box-shadow:inset 0 0 0 2px #00000059}.f.no>*{opacity:.62}.f.pd .n{font:400 15px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:none;color:#55524a;padding:0}
+.q{font-size:14px;font-weight:700;padding-bottom:4px;overflow-wrap:anywhere}.q:empty{display:none}.t3{margin-top:26px}.t3 h3{font-weight:700;font-size:15px;padding-bottom:6px}
+.by{font-size:15px;font-weight:700}
+.nuevo{animation:n 2.4s ease-out}@keyframes n{0%,45%{outline:5px solid var(--rojo);outline-offset:2px}100%{outline:5px solid transparent;outline-offset:2px}}
+@media(max-width:899px){
+ #cuadro{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start;gap:14px;padding:22px var(--px) calc(34px + env(safe-area-inset-bottom));scroll-padding-inline:var(--px)}#cuadro::-webkit-scrollbar{display:none}
+ .col{flex:0 0 min(88%,440px);scroll-snap-align:start;gap:20px}.col:only-child{flex-basis:100%}.col h2{padding:0;margin-bottom:-8px}.cs{display:grid;gap:20px}.c.bye{display:none}
+}
+@media(min-width:900px){
+ header{grid-template-columns:1fr auto;padding-block:26px 24px}.dir{grid-column:1/-1;order:3}h1{font-size:clamp(90px,10vw,150px)}h1 span{display:inline-block}.dep{width:340px}
+ #rondas{display:none}#cuadro{--g:clamp(26px,3.4vw,56px);gap:var(--g);padding:30px var(--px) 44px;max-width:1900px;width:100%;margin:auto}
+ .col{flex:1 1 0}.cs{flex:1;display:flex;flex-direction:column}.c{flex:1 1 0;padding-block:9px}.c.bye>*{visibility:hidden}.by{display:none}
+ .c .q{position:absolute;left:0;right:0;bottom:100%;padding:0 0 2px;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c:has(.q:not(:empty)){padding-block:25px}
+ .col:not(:last-child) .c:not(.bye)::after{content:"";position:absolute;left:100%;width:calc(var(--g)/2);border:0 solid #000;top:50%;height:50%;border-width:3px 3px 0 0}
+ .col:not(:last-child) .c:not(.bye):nth-child(even)::after{top:auto;bottom:calc(50% - 3px);height:50%;border-width:0 3px 3px 0}
+ .col:not(:first-child) .c:not(.dt)::before{content:"";position:absolute;right:100%;width:calc(var(--g)/2);top:calc(50% - 1px);border-top:3px solid #000}
+ .den .f{min-height:34px;padding-block:1px;grid-template-columns:26px minmax(0,1fr) auto;gap:7px}.den .f svg{height:27px;width:26px}.den .f .n{font-size:19px}.den .f .r{font-size:24px}.den .f.pd .n{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.nuevo{animation:none}}
+</style></head><body>
+<header><h1 id="tit">Torneo</h1><div class="dep" role="group" aria-label="Deporte"><button data-dep="futbol">Fútbol</button><button data-dep="voley">Vóley</button></div><p class="dir"><b>En directo</b><span id="est" role="status">Cargando resultados…</span></p></header>
+<nav id="rondas" aria-label="Rondas" hidden></nav>
+<div id="camp"></div>
+<main id="cuadro"></main>
+<script src="/fuente.js"></script><script src="/simbolos.js"></script><script src="/escudo.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),X=window.Escudo;
+/* Mismo cálculo del cuadro que usa la app de Stories */
+function calc(t){
+  const n=t.teams.length, R=Math.log2(t.slots.length), rounds=[];
+  for(let r=0;r<R;r++){const list=[];
+    for(let m=0;m<t.slots.length/2**(r+1);m++){
+      const k=r+'-'+m, x=t.res[k]||{}, a=r?rounds[r-1][2*m].win:t.slots[2*m], b=r?rounds[r-1][2*m+1].win:t.slots[2*m+1];
+      const bye=r===0&&n>1&&(!a||!b), w=bye?(a?0:1):(a&&b&&(x.w===0||x.w===1)?x.w:null);
+      list.push({k,r,m,a,b,bye,w,win:w===null?null:[a,b][w],lose:w===null||bye?null:[a,b][1-w],s:x.s||['',''],d:x.d||'',h:x.h||'',p:x.p||''});
+    }rounds.push(list)}
+  let third=null;
+  if(t.third&&R>1){const [p,q]=rounds[R-2],x=t.res['3p']||{},w=p.lose&&q.lose&&(x.w===0||x.w===1)?x.w:null;
+    third={k:'3p',r:R-1,m:1,a:p.lose,b:q.lose,w,win:w===null?null:[p.lose,q.lose][w],s:x.s||['',''],d:x.d||'',h:x.h||'',p:x.p||''}}
+  return{rounds,third,R};
+}
+const RN={1:'Final',2:'Semifinales',4:'Cuartos',8:'Octavos',16:'Dieciseisavos'}, RS={...RN,2:'Semis',16:'16avos'}, R1={...RN,2:'Semifinal'};
+const roundName=(c,r,o=RN)=>o[c.rounds[r].length];
+const inRound=(c,r)=>[...c.rounds[r].filter(m=>!m.bye),...(r===c.R-1&&c.third?[c.third]:[])];
+const byTime=l=>[...l].sort((x,y)=>((x.d||'9999')+(x.h||'99')).localeCompare((y.d||'9999')+(y.h||'99')));
+
+let D=null,dep=location.hash==='#voley'?'voley':'futbol',ultimo='',antes={},visto=0;
+const svgs=new Map();
+function escudo(x){const f=x?.e&&X.sanea(x.e);if(!f)return'';const k=JSON.stringify([f,x.corto??x.name]);if(!svgs.has(k))svgs.set(k,X.svg({...X.conNombre(f,x.corto??x.name),gama:'tinta'},{tinta:'currentColor',titulo:'Escudo de '+x.name}));
+  /* cada copia necesita identificadores propios para sus máscaras */ const n='z'+(escudo.n=(escudo.n||0)+1);return svgs.get(k).replace(/\bid="([^"]+)"/g,(_,i)=>`id="${n}${i}"`).replace(/url\(#([^)]+)\)/g,(_,i)=>`url(#${n}${i})`).replace(/href="#([^"]+)"/g,(_,i)=>`href="#${n}${i}"`)}
+const DW=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],MO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const dia=d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d))return'';const[y,m,q]=d.split('-').map(Number);return`${DW[new Date(y,m-1,q).getDay()]} ${q} ${MO[m-1]}`};
+function partido(t,m,nuevos){const fila=(id,i)=>{const x=t.teams.find(q=>q.id===id);if(!x)return`<div class="f pd"><span></span><span class="n">Por decidir</span></div>`;
+    return`<div class="f ${m.w===null?'':m.w===i?'si':'no'}">${escudo(x)||'<span></span>'}<span class="n">${esc(x.name)}</span><span class="r">${esc(m.s[i])}</span></div>`};
+  return`<div class="m${nuevos.has(m.k)?' nuevo':''}"><p class="q">${esc([dia(m.d),m.h&&m.h+' h',m.p].filter(Boolean).join(' · '))}</p>${fila(m.a,0)}${fila(m.b,1)}</div>`}
+function pinta(){if(!D)return;const t=D[dep],n=t.teams.length,c=calc(t),R=c.R,p=/^(\S+)\s+(.+)$/.exec((t.title||'').trim());
+  $('#tit').innerHTML=p?`${esc(p[1])}<span>${esc(p[2])}</span>`:esc(t.title||'Torneo');document.title=(t.title||'Torneo')+' en directo';
+  for(const b of document.querySelectorAll('[data-dep]'))b.setAttribute('aria-pressed',b.dataset.dep===dep);
+  const cu=$('#cuadro'),x0=cu.scrollLeft,mismo=cu.dataset.dep===dep;cu.dataset.dep=dep;$('#rondas').hidden=n<2;
+  if(n<2){$('#camp').innerHTML='';cu.innerHTML='<p class="vac">Todavía no hay cuadro. Aparecerá aquí en cuanto estén los equipos.</p>';return}
+  const nuevos=new Set(),res={};for(const m of [...c.rounds.flat(),c.third].filter(Boolean)){const v=JSON.stringify([m.a,m.b,m.s,m.w]);res[m.k]=v;if(antes[dep]&&antes[dep][m.k]!==v&&(m.a||m.b))nuevos.add(m.k)}antes[dep]=res;
+  const w=t.teams.find(x=>x.id===c.rounds[R-1][0].win);$('#camp').innerHTML=w?`<div class="camp">${escudo(w)}<p>Campeón<strong>${esc(w.name)}</strong></p></div>`:'';
+  cu.className=R>3?'den':'';
+  cu.innerHTML=c.rounds.map((l,r)=>{const by=l.filter(m=>m.bye);return`<section class="col" aria-label="${roundName(c,r)}"><h2>${roundName(c,r)}</h2><div class="cs">${l.map(m=>`<div class="c${m.bye?' bye':''}${r&&c.rounds[r-1][2*m.m].bye&&c.rounds[r-1][2*m.m+1].bye?' dt':''}"${m.bye?' aria-hidden="true"':''}>${m.bye?'<div class="m"><div class="f"></div><div class="f"></div></div>':partido(t,m,nuevos)}</div>`).join('')}</div>${by.length?`<p class="by">Pasan directos: ${by.map(m=>esc(t.teams.find(x=>x.id===m.win)?.name)).join(', ')}.</p>`:''}${r===R-1&&c.third?`<div class="t3"><h3>Tercer puesto</h3>${partido(t,c.third,nuevos)}</div>`:''}</section>`}).join('');
+  $('#rondas').innerHTML=c.rounds.map((_,r)=>`<button data-r="${r}">${roundName(c,r)}</button>`).join('');
+  if(mismo&&!pinta.salta)cu.scrollLeft=x0;else{pinta.salta=false;const r=c.rounds.findIndex(l=>l.some(m=>!m.bye&&m.w===null));irA(r<0?R-1:r,'instant')} // abre por la ronda que se está jugando
+  marca()}
+const cols=()=>[...document.querySelectorAll('.col')];
+function irA(r,b='smooth'){const cu=$('#cuadro'),c=cols()[r];if(c&&cu.scrollWidth>cu.clientWidth+2)cu.scrollTo({left:c.offsetLeft-cu.offsetLeft-parseFloat(getComputedStyle(cu).paddingLeft),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':b})}
+function marca(){const cu=$('#cuadro'),l=cols();if(!l.length)return;let k=0,d=1e9;l.forEach((c,i)=>{const q=Math.abs(c.offsetLeft-cu.offsetLeft-cu.scrollLeft-16);if(q<d-1){d=q;k=i}});if(cu.scrollLeft+cu.clientWidth>=cu.scrollWidth-4&&cu.scrollLeft>4)k=l.length-1;
+  document.querySelectorAll('[data-r]').forEach((b,i)=>{const s=i===k;if((b.getAttribute('aria-pressed')==='true')!==s||!b.hasAttribute('aria-pressed')){b.setAttribute('aria-pressed',s);if(s){const n=$('#rondas');n.scrollTo({left:b.offsetLeft-n.clientWidth/2+b.offsetWidth/2})}}})}
+$('#cuadro').addEventListener('scroll',()=>{cancelAnimationFrame(marca.t);marca.t=requestAnimationFrame(marca)},{passive:true});addEventListener('resize',marca);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.dep){dep=b.dataset.dep;history.replaceState(null,'','#'+dep);pinta.salta=true;pinta()}else if(b.dataset.r)irA(+b.dataset.r)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='voley'||h==='futbol'){dep=h;pinta.salta=true;pinta()}});
+const hora=()=>{const s=Math.round((Date.now()-visto)/1000);$('#est').textContent=!visto?'Cargando resultados…':s<45?'Se actualiza solo':`Sin conexión. Última actualización hace ${s<120?'un minuto':Math.round(s/60)+' minutos'}`};
+async function mira(){try{const r=await fetch('/api/clasificacion',{cache:'no-store'});if(!r.ok)throw 0;const x=await r.text();visto=Date.now();if(x!==ultimo){ultimo=x;const pri=!D;D=JSON.parse(x);if(pri&&!location.hash&&D.futbol.teams.length<2&&D.voley.teams.length>1)dep='voley';pinta()}}catch{if(!visto)$('#est').textContent='No se han podido cargar los resultados. Se reintenta solo.'}if(visto)hora()}
+mira();setInterval(()=>{if(!document.hidden)mira();else if(visto)hora()},10000);addEventListener('visibilitychange',()=>{if(!document.hidden)mira()});
+}
+</script></body></html>
