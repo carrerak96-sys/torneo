@@ -25,7 +25,7 @@ window.NUBE = (() => {
   }
   const ronda = () => { if (!document.hidden && !caja) mira().catch(() => {}); };
   mira().catch(() => {}); setInterval(ronda, 8000); addEventListener('visibilitychange', ronda);
-  return listo.then(() => ({
+  return listo.then(() => ({ refresca: mira,
     doc: k => ({ onSnapshot: f => { doc[k] = f; queueMicrotask(() => da(k)); }, set: async v => {
       const q = k.split('/')[1], r = await pide('/api/stories', 'PUT', { clave: q, json: v.json }); if (r.status === 401) entra(); if (!r.ok) throw new Error(r.status);
       const { v: n } = await r.json(); if (n > (visto[q] || 0)) { visto[q] = n; docs[k] = v.json; } } }),
