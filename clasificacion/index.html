@@ -21,7 +21,7 @@ h1{flex:0 1 auto;font:800 34px/1 Thunder,Impact,sans-serif;text-transform:upperc
 #est{flex:1 0 100%;font-size:14px;font-weight:700;padding-bottom:8px}#est:empty{display:none}
 #rondas{position:sticky;top:0;z-index:3;background:var(--negro);color:var(--crema);display:flex;overflow-x:auto;scrollbar-width:none}#rondas::-webkit-scrollbar{display:none}
 #rondas button{flex:1 0 auto;min-height:50px;padding:6px 16px 2px;font:800 23px/1 Thunder,Impact,sans-serif;text-transform:uppercase;border-bottom:4px solid transparent;white-space:nowrap}#rondas [aria-pressed=true]{border-color:var(--rojo)}#rondas :focus-visible{outline-color:var(--crema);outline-offset:-5px}
-.camp{background:var(--rojo);padding:10px var(--px);display:flex;gap:14px;align-items:center;font-weight:700;border-top:3px solid var(--negro)}.camp svg{height:60px;width:auto;flex:none}.camp strong{display:block;font:800 42px/.9 Thunder,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.camp{display:flex;gap:10px;align-items:center;background:var(--negro);color:var(--crema);padding:4px 14px;font:800 26px/1 Thunder,Impact,sans-serif;text-transform:uppercase}.camp svg{height:36px;width:auto;flex:none}.camp p{padding-top:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.camp i{color:var(--rojo);padding-right:.15em}#camp{display:contents}
 .vac{padding:48px var(--px);font-size:20px;font-weight:700;max-width:34em}
 /* --f: alto de cada casilla. Todo lo de dentro (escudo, nombre y marcador) crece con ella */
 #cuadro{--f:62px;flex:1;display:flex;align-items:stretch}
@@ -34,12 +34,12 @@ h1{flex:0 1 auto;font:800 34px/1 Thunder,Impact,sans-serif;text-transform:upperc
 .t3 h3{font:800 26px/1 Thunder,Impact,sans-serif;text-transform:uppercase;padding-bottom:8px}.by{font-size:16px;font-weight:700}
 .nuevo{animation:n 2.4s ease-out}@keyframes n{0%,45%{outline:5px solid var(--rojo);outline-offset:2px}100%{outline:5px solid transparent;outline-offset:2px}}
 @media(max-width:899px){
- h1{font-size:30px;flex-shrink:1}.vivo{display:none}.dep button{padding-inline:11px;font-size:22px}
+ .dep{margin-block:8px}h1{font-size:30px;flex-shrink:1}.camp{order:9;flex:0 0 calc(100% + 2*var(--px));margin:0 calc(-1*var(--px));padding:5px var(--px)}.vivo{display:none}.dep button{padding-inline:11px;font-size:22px}
  #cuadro{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#cuadro::-webkit-scrollbar{display:none}
  .col{flex:0 0 min(90%,460px);scroll-snap-align:start;gap:16px;padding:20px 16px calc(30px + env(safe-area-inset-bottom))}.col:only-child{flex-basis:100%}.col:last-child{flex-grow:1}.cs{display:grid;gap:18px}.c.bye{display:none}
 }
 @media(min-width:900px){
- #rondas{display:none}h1{font-size:clamp(38px,4.6vh,56px)}
+ #rondas{display:none}.camp{min-height:44px;max-width:40vw}.vivo:has(+#camp:not(:empty)){display:none}h1{font-size:clamp(38px,4.6vh,56px)}
  #cuadro{--g:clamp(28px,3.6vw,64px);--f:clamp(60px,calc((100vh - 200px)/var(--m)/2 - 9px),104px)}
  .col{flex:1 1 0;padding:20px calc(var(--g)/2) 24px}.col:first-child{padding-left:var(--px)}.col:last-child{padding-right:var(--px)}.col h2{font-size:38px;padding-bottom:8px}
  .cs{flex:1;display:flex;flex-direction:column}.c{flex:1 1 0;padding-block:9px}.c.bye>*{visibility:hidden}.by{display:none}
@@ -50,9 +50,8 @@ h1{flex:0 1 auto;font:800 34px/1 Thunder,Impact,sans-serif;text-transform:upperc
 }
 @media(prefers-reduced-motion:reduce){.nuevo{animation:none}}
 </style></head><body>
-<header><h1 id="tit">Torneo</h1><b class="vivo">En directo</b><div class="dep" role="group" aria-label="Deporte"><button data-dep="futbol">Fútbol</button><button data-dep="voley">Vóley</button></div><p id="est" role="status">Cargando resultados…</p></header>
+<header><h1 id="tit">Torneo</h1><b class="vivo">En directo</b><div id="camp"></div><div class="dep" role="group" aria-label="Deporte"><button data-dep="futbol">Fútbol</button><button data-dep="voley">Vóley</button></div><p id="est" role="status">Cargando resultados…</p></header>
 <nav id="rondas" aria-label="Rondas" hidden></nav>
-<div id="camp"></div>
 <main id="cuadro"></main>
 <script src="/fuente.js"></script><script src="/simbolos.js"></script><script src="/escudo.js"></script>
 <script>
@@ -90,7 +89,7 @@ function pinta(){if(!D)return;const t=D[dep],n=t.teams.length,c=calc(t),R=c.R,p=
   const cu=$('#cuadro'),x0=cu.scrollLeft,mismo=cu.dataset.dep===dep;cu.dataset.dep=dep;$('#rondas').hidden=n<2;
   if(n<2){$('#camp').innerHTML='';cu.innerHTML='<p class="vac">Todavía no hay cuadro. Aparecerá aquí en cuanto estén los equipos.</p>';return}
   const nuevos=new Set(),res={};for(const m of [...c.rounds.flat(),c.third].filter(Boolean)){const v=JSON.stringify([m.a,m.b,m.s,m.w]);res[m.k]=v;if(antes[dep]&&antes[dep][m.k]!==v&&(m.a||m.b))nuevos.add(m.k)}antes[dep]=res;
-  const w=t.teams.find(x=>x.id===c.rounds[R-1][0].win);$('#camp').innerHTML=w?`<div class="camp">${escudo(w)}<p>Campeón<strong>${esc(w.name)}</strong></p></div>`:'';
+  const w=t.teams.find(x=>x.id===c.rounds[R-1][0].win);$('#camp').innerHTML=w?`<div class="camp">${escudo(w)}<p><i>Campeón</i> ${esc(w.name)}</p></div>`:'';
   cu.className=c.third?'con3':'';cu.style.setProperty('--m',c.rounds[0].length);
   cu.innerHTML=c.rounds.map((l,r)=>{const by=l.filter(m=>m.bye);return`<section class="col" aria-label="${roundName(c,r)}"><h2>${roundName(c,r)}</h2><div class="cs">${l.map(m=>`<div class="c${m.bye?' bye':''}${r&&c.rounds[r-1][2*m.m].bye&&c.rounds[r-1][2*m.m+1].bye?' dt':''}"${m.bye?' aria-hidden="true"':''}>${m.bye?'<div class="m"><div class="f"></div><div class="f"></div></div>':partido(t,m,nuevos)}</div>`).join('')}</div>${by.length?`<p class="by">Pasan directos: ${by.map(m=>esc(t.teams.find(x=>x.id===m.win)?.name)).join(', ')}.</p>`:''}${r===R-1&&c.third?`<div class="t3"><h3>Tercer puesto</h3>${partido(t,c.third,nuevos)}</div>`:''}</section>`}).join('');
   ajusta();
