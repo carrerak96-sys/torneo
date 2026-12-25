@@ -5,6 +5,7 @@
   "outputDirectory": "public",
   "regions": ["cdg1"],
   "headers": [
+    { "source": "/marcador", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/stories/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/(.*)", "headers": [
       { "key": "X-Frame-Options", "value": "DENY" },

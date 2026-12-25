@@ -2,9 +2,9 @@
 /* Conecta Stories con la base de datos compartida. */
 if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.hash);
 window.NUBE = (() => {
-  const doc = {}, visto = {}, docs = {}; let ins = null, insJ = '', dentro, listo = new Promise(r => dentro = r), caja = null;
+  const doc = {}, visto = {}, desde = {}, docs = {}; let ins = null, insJ = '', dentro, listo = new Promise(r => dentro = r), caja = null;
   const pide = (u, m = 'GET', b) => fetch(u, { method: m, cache: 'no-store', headers: b ? { 'content-type': 'application/json' } : {}, body: b && JSON.stringify(b) });
-  const da = k => doc[k] && docs[k] !== undefined && doc[k]({ exists: docs[k] !== null, data: () => ({ json: docs[k] }), metadata: { fromCache: false } });
+  const da = k => doc[k] && docs[k] !== undefined && doc[k]({ exists: docs[k] !== null, data: () => ({ json: docs[k] }), leido: () => { const q = k.split('/')[1]; desde[q] = visto[q] || 0; }, metadata: { fromCache: false } });
   const daIns = () => ins && ins({ docs: JSON.parse(insJ).map(i => ({ id: i.id, data: () => i })), metadata: { fromCache: false } });
   function entra() {
     if (caja) return; const pon = () => {
@@ -27,8 +27,8 @@ window.NUBE = (() => {
   mira().catch(() => {}); setInterval(ronda, 8000); addEventListener('visibilitychange', ronda);
   return listo.then(() => ({ refresca: mira,
     doc: k => ({ onSnapshot: f => { doc[k] = f; queueMicrotask(() => da(k)); }, set: async v => {
-      const q = k.split('/')[1], r = await pide('/api/stories', 'PUT', { clave: q, json: v.json }); if (r.status === 401) entra(); if (!r.ok) throw new Error(r.status);
-      const { v: n } = await r.json(); if (n > (visto[q] || 0)) { visto[q] = n; docs[k] = v.json; } } }),
+      const q = k.split('/')[1], r = await pide('/api/stories', 'PUT', { clave: q, json: v.json, desde: desde[q] || 0 }); if (r.status === 401) entra(); if (!r.ok) throw new Error(r.status);
+      const { v: n, json: j } = await r.json(); if (n > (visto[q] || 0)) { visto[q] = n; docs[k] = j || v.json; if (j) da(k); else desde[q] = n; } } }),
     collection: () => ({ onSnapshot: f => { ins = f; if (insJ) queueMicrotask(daIns); } })
   }));
 })();

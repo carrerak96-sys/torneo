@@ -3,6 +3,7 @@
 - **Inscripción:** la página principal.
 - **Stories:** en `/stories`.
 - **Clasificación en directo:** en `/clasificacion`. La ve todo el mundo.
+- **Marcador:** en `/marcador`. Para llevar un partido en directo desde el móvil.
 
 ## Fotos de fondo
 
