@@ -124,11 +124,11 @@ function pone(t,id,x,y,h,al=1,ink){const c=crest(team(t,id),ink);if(!c?.ok)retur
 const escudosListos=()=>E().crest===false?null:Promise.all([...crests.values()].map(c=>c.p));
 
 /* ---------- Inscripciones ----------
-   Entran solas mientras el cuadro no tenga resultados ni horarios. Si ya los tiene, esperan a que alguien pulse «Añadir».
+   Entran solas mientras el cuadro no tenga resultados. Si ya los tiene, esperan a que alguien pulse «Añadir».
    Lo que se cambie aquí manda: una inscripción que ya ha entrado no vuelve a tocar el nombre. */
 let INS=[];
 const suyas=k=>INS.filter(i=>i.deporte===k||i.deporte==='ambos'), pend=k=>suyas(k).filter(i=>!S[k].teams.some(x=>x.ins===i.id));
-const limpio=t=>!Object.values(t.res).some(r=>r.w!=null||r.d||r.h||r.p||r.s?.some(v=>v!==''));
+const limpio=t=>!Object.values(t.res).some(r=>r.w!=null||r.s?.some(v=>v!==''));
 const deIns=(i,k)=>{const o=S[k==='futbol'?'voley':'futbol'].teams.find(x=>x.ins===i.id);return{id:'i'+i.id,ins:i.id,orig:i.equipo,name:o?o.name:i.equipo,...(o?.corto!=null?{corto:o.corto}:i.escudo?.texto!=null&&i.escudo.texto.trim()!==i.equipo?{corto:i.escudo.texto}:{}),e:i.escudo}};
 function mete(t,x){t.teams.push(x);t.ex=false;const i=t.slots.indexOf(null);
   if(t.teams.length>2&&i>=0){t.slots[i]=x.id;return wipeMatch(t,'0-'+(i>>1))?'Se han borrado los resultados que dependían de ese cruce.':undefined}
@@ -146,11 +146,11 @@ function calc(t){
     for(let m=0;m<t.slots.length/2**(r+1);m++){
       const k=r+'-'+m, x=t.res[k]||{}, a=r?rounds[r-1][2*m].win:t.slots[2*m], b=r?rounds[r-1][2*m+1].win:t.slots[2*m+1];
       const bye=r===0&&n>1&&(!a||!b), w=bye?(a?0:1):(a&&b&&(x.w===0||x.w===1)?x.w:null);
-      list.push({k,r,m,a,b,bye,w,win:w===null?null:[a,b][w],lose:w===null||bye?null:[a,b][1-w],s:x.s||['',''],d:x.d||'',h:x.h||'',p:x.p||''});
+      list.push({k,r,m,a,b,bye,w,win:w===null?null:[a,b][w],lose:w===null||bye?null:[a,b][1-w],s:x.s||['',''],d:'',h:'',p:''});
     }rounds.push(list)}
   let third=null;
   if(t.third&&R>1){const [p,q]=rounds[R-2],x=t.res['3p']||{},w=p.lose&&q.lose&&(x.w===0||x.w===1)?x.w:null;
-    third={k:'3p',r:R-1,m:1,a:p.lose,b:q.lose,w,win:w===null?null:[p.lose,q.lose][w],s:x.s||['',''],d:x.d||'',h:x.h||'',p:x.p||''}}
+    third={k:'3p',r:R-1,m:1,a:p.lose,b:q.lose,w,win:w===null?null:[p.lose,q.lose][w],s:x.s||['',''],d:'',h:'',p:''}}
   return{rounds,third,R};
 }
 const RN={1:'Final',2:'Semifinales',4:'Cuartos',8:'Octavos',16:'Dieciseisavos'}, RS={...RN,2:'Semis',16:'16avos'}, R1={...RN,2:'Semifinal'};
@@ -379,9 +379,9 @@ ${t.ex?`<div class="note"><p>Estos equipos son de ejemplo, para que veas cómo q
 <form id="add" class="row"><label style="flex:1 1 200px">Añadir equipo<input id="new" autocomplete="off" placeholder="Nombre del equipo"></label><button class="pri" style="align-self:end">Añadir</button></form>
 ${ui.bulk?`<div class="stack" style="gap:8px"><label>Pega la lista, un equipo por línea<textarea id="bulk" rows="7"></textarea></label><div class="row"><button class="pri" data-act="bulkok">Crear el cuadro con esta lista</button><button data-act="bulk">Cancelar</button></div></div>`:''}
 <div class="row"><button data-act="bulk" ${ui.bulk?'hidden':''}>Pegar una lista</button><button data-act="imp" ${ui.imp?'hidden':''}>Importar desde inscripciones</button><button data-act="shuffle" ${t.teams.length<2?'disabled':''}>Sortear cruces</button></div>
-${ui.imp?`<div class="note"><p>${suyas(ui.sport).length?`Hay ${suyas(ui.sport).length===1?'un equipo inscrito':suyas(ui.sport).length+' equipos inscritos'} en ${ui.sport==='voley'?'vóley':'fútbol'}. ${t.teams.length?`Al importar se sustituye la lista actual${limpio(t)?'':', con sus horarios y resultados'}.`:''}`:`Todavía no hay equipos inscritos en ${ui.sport==='voley'?'vóley':'fútbol'}.`}</p><div class="row">${suyas(ui.sport).length?'<button class="pri" data-act="impok">Importar</button>':''}<button style="background:var(--bg)" data-act="imp">${suyas(ui.sport).length?'Cancelar':'Cerrar'}</button></div></div>`:''}
+${ui.imp?`<div class="note"><p>${suyas(ui.sport).length?`Hay ${suyas(ui.sport).length===1?'un equipo inscrito':suyas(ui.sport).length+' equipos inscritos'} en ${ui.sport==='voley'?'vóley':'fútbol'}. ${t.teams.length?`Al importar se sustituye la lista actual${limpio(t)?'':', con sus resultados'}.`:''}`:`Todavía no hay equipos inscritos en ${ui.sport==='voley'?'vóley':'fútbol'}.`}</p><div class="row">${suyas(ui.sport).length?'<button class="pri" data-act="impok">Importar</button>':''}<button style="background:var(--bg)" data-act="imp">${suyas(ui.sport).length?'Cancelar':'Cerrar'}</button></div></div>`:''}
 <p class="mut">${t.teams.length} equipos. ${t.slots.filter(x=>!x).length&&t.teams.length>1?t.slots.filter(x=>!x).length+' pasan directos a la siguiente ronda porque no llegan a '+t.slots.length+'.':''}</p>
-${!t.ex&&pend(ui.sport).length?`<div class="stack" style="gap:10px"><h3 style="margin:0">Inscritos que no están en el cuadro</h3>${limpio(t)?'':'<p class="mut">Ya hay horarios o resultados puestos, así que no entran solos. Al añadirlos puede cambiar el cuadro.</p>'}<ul class="ins">${pend(ui.sport).map(i=>`<li><span class="th">${dibujo(deIns(i,ui.sport))}</span><span>${esc(i.equipo)}</span><button data-act="addins" data-v="${esc(i.id)}">Añadir</button></li>`).join('')}</ul></div>`:''}
+${!t.ex&&pend(ui.sport).length?`<div class="stack" style="gap:10px"><h3 style="margin:0">Inscritos que no están en el cuadro</h3>${limpio(t)?'':'<p class="mut">Ya hay resultados puestos, así que no entran solos. Al añadirlos puede cambiar el cuadro.</p>'}<ul class="ins">${pend(ui.sport).map(i=>`<li><span class="th">${dibujo(deIns(i,ui.sport))}</span><span>${esc(i.equipo)}</span><button data-act="addins" data-v="${esc(i.id)}">Añadir</button></li>`).join('')}</ul></div>`:''}
 ${t.teams.length?'<p class="mut">Escribe encima de un nombre para cambiarlo: se actualiza en el cuadro, en las Stories y dentro del escudo. Toca el escudo si quieres que lleve otro más corto.</p>':''}
 <ol class="teams">${t.teams.map((x,i)=>`<li><b>${i+1}</b>${x.e?`<button class="th" id="th-${esc(x.id)}" data-act="edit" data-v="${esc(x.id)}" aria-expanded="${ui.edit===x.id}" aria-label="Nombre del escudo de ${esc(x.name)}">${dibujo(x)}</button>`:'<span></span>'}<input id="tm-${esc(x.id)}" data-team="${esc(x.id)}" maxlength="40" value="${esc(x.name)}" aria-label="Equipo ${i+1}"><button data-act="del" data-v="${esc(x.id)}" aria-label="Quitar ${esc(x.name)}">Quitar</button>${ui.edit===x.id&&x.e?`<div class="ed"><div class="big" id="big">${dibujo(x)}</div><div><label>Nombre en el escudo<input id="co-${esc(x.id)}" data-corto="${esc(x.id)}" maxlength="40" value="${esc(x.corto??x.name)}"></label><p class="mut" id="cn">${notaEsc(x)}</p>${x.corto!=null?`<button style="background:var(--bg)" data-act="same" data-v="${esc(x.id)}">Usar el nombre del equipo</button>`:''}</div></div>`:''}${x.ins&&x.name!==x.orig?`<p class="mut" style="grid-column:2/-1">Se inscribió como «${esc(x.orig)}». <button data-act="orig" data-v="${esc(x.id)}" style="min-height:44px;padding:4px 8px;background:none;text-decoration:underline">Recuperar</button></p>`:''}</li>`).join('')}</ol>`},
 partidos(){const t=T(),c=calc(t);ui.round=Math.min(ui.round,c.R-1);
@@ -393,7 +393,6 @@ return`<h2>Partidos</h2><div class="chips" role="group" aria-label="Ronda">${c.r
 <div class="row"><p class="mut" style="flex:1 1 220px">Toca el equipo que ha ganado y pasa solo a la siguiente ronda.</p><button data-act="move">Mover equipos</button></div>${window.NUBE?'<p class="mut">Lo que guardes aquí se ve al momento en la <a href="/clasificacion" target="_blank" rel="noopener" style="color:inherit">clasificación en directo</a>.</p>':''}
 <div class="ms">${list.map(m=>{const ok=m.a&&m.b;return`<article class="m" data-k="${m.k}"><h3>${m.k==='3p'?'Tercer puesto':c.rounds[m.r].length>1?roundName(c,m.r)+' '+(m.m+1):'Final'}</h3>
 ${[m.a,m.b].map((id,i)=>`<div class="t"><button data-act="win" data-v="${i}" class="${m.w===null?'':m.w===i?'win':'lose'}" aria-pressed="${m.w===i}" ${ok?'':'disabled'}>${id?esc(nameOf(t,id)):'Por decidir'}</button><input id="s-${m.k}-${i}" data-s="${i}" inputmode="numeric" maxlength="3" value="${esc(m.s[i])}" ${ok?'':'disabled'} aria-label="${ui.sport==='voley'?'Sets':'Goles'} de ${id?esc(nameOf(t,id)):'por decidir'}"></div>`).join('')}
-<div class="when"><label>Día<input type="date" id="d-${m.k}" data-r="d" value="${esc(m.d)}"></label><label>Hora<input type="time" id="h-${m.k}" data-r="h" value="${esc(m.h)}"></label><label>Lugar o pista<input id="p-${m.k}" data-r="p" value="${esc(m.p)}"></label></div>
 <div class="row"><button data-act="go" data-v="anuncio">Story del partido</button><button data-act="go" data-v="ganador" ${m.w===null?'disabled':''}>Story del ganador</button></div></article>`}).join('')}</div>
 ${byes.length?`<p class="mut">Pasan directos: ${byes.map(m=>esc(nameOf(t,m.win))).join(', ')}.</p>`:''}
 ${c.R>1?`<label class="ck"><input type="checkbox" id="third" ${t.third?'checked':''}>Jugar partido por el tercer puesto</label>`:''}`},
